@@ -1,6 +1,6 @@
 // Keeps Battalion Drill Designer on the device so it opens with no internet.
 // VERSION changes with every build, so a new version replaces the old one the next time the phone is online.
-const VERSION = '20261225224737';
+const VERSION = '20261225232416';
 const CACHE = 'bdd-' + VERSION;
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './parade-narration.mp3'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
