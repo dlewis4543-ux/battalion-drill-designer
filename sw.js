@@ -1,6 +1,6 @@
 // Keeps Battalion Drill Designer on the device so it opens with no internet.
 // VERSION changes with every build, so a new version replaces the old one the next time the phone is online.
-const VERSION = '20261226043614';
+const VERSION = '20261226203323';
 const CACHE = 'bdd-' + VERSION;
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './parade-narration.mp3'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
@@ -15,6 +15,8 @@ async function ranged(req, res) {
 }
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  // the help video streams straight from the website (it is too big to keep, and Safari plays video best without a go-between)
+  if (/\/walkthrough\.(mp4|vtt)$/.test(new URL(req.url).pathname)) return;
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     // the page itself: the newest copy when online, the saved copy when not
