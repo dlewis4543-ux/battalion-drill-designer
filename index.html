@@ -4684,7 +4684,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
     <div class="row batonly" id="fIwo" hidden><button id="fIwoBuild">Build the Sunset Parade on this map</button><span class="mute">The Tuesday parade at the memorial, set by set from Barracks Order chapter 21.</span></div>
     <p id="fNote" class="mute"></p>
     <section id="fMap" class="mapbox" hidden>
-      <h3>Bring in the place</h3>
+      <h3>Build the map from satellite and 3D data</h3>
+      <p class="mute" style="font-size:13px;margin:0">Type an address or a place. The app brings in its streets and buildings from OpenStreetMap and dresses the 3D buildings with the real roofs from satellite photos. In Washington DC it also gives every building its real height and roof shape, and every tree its place and height, from the city's 3D lidar survey. It needs an internet connection; once built, the map is kept with the show.</p>
+      <div class="row mnrow"><input id="mnQ" type="text" placeholder="Address, place, or latitude, longitude" autocomplete="off" aria-label="Address or place"><select id="mnSz" aria-label="Size of the area"><option value="250">250 m across</option><option value="400" selected>400 m across</option><option value="600">600 m across</option><option value="900">900 m across</option></select><button id="mnGo">Build the map</button></div>
+      <div class="row"><button class="ghost" data-mn="38.88013,-76.99423">Marine Barracks, 8th &amp; I</button><button class="ghost" data-mn="38.89043,-77.06972">Marine Corps War Memorial</button><button id="mnSat" class="ghost" hidden>Add satellite roofs and 3D heights to this map</button></div>
+      <p id="mnMsg" class="mute" aria-live="polite"></p>
+      <h3>Or bring in a map file</h3>
       <ol class="steps">
         <li>Open <a href="https://www.openstreetmap.org/export" target="_blank" rel="noopener">openstreetmap.org/export</a> and find the place.</li>
         <li>Press <b>Manually select a different area</b> and drag the box around the ceremony site, a few blocks at most.</li>
@@ -4693,7 +4698,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
       <div class="row"><label class="filebtn">Load the map file (.osm)<input id="mapFile" type="file" accept=".osm,.xml,.json,application/xml,text/xml"></label>
         <label class="filebtn ghost">Add a picture of the place<input id="mapPic" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
       <p id="mapStat" class="mute"></p>
-      <p class="mute" style="font-size:13px">A picture is optional: a satellite screenshot of the same area (from Google Maps or Google Earth, for your own planning) is laid under the streets and buildings so you can see the ground. Google's own 3D buildings can't be brought into another app, so the buildings come from OpenStreetMap.</p>
+      <p class="mute" style="font-size:13px">A picture of your own is optional too: a screenshot of the same area is laid under the streets and buildings. Google's 3D buildings can't be brought into another app; the 3D here comes from OpenStreetMap and, in DC, the city's lidar survey.</p>
       <label id="mapImgW">How wide the picture is, in meters (for a picture without a map file)<input id="miWm" type="number" min="10" max="4000" step="1" value="200"></label>
       <div id="mapImgCtl" class="grid4" hidden>
         <label>Picture strength (%)<input id="miO" type="range" min="0" max="100" step="5"></label>
@@ -4939,7 +4944,7 @@ html[data-mode=sdp] .batonly{display:none!important}
 #dMode{width:min(760px,calc(100vw - 24px));padding:0}
 #dField [hidden]{display:none!important}
 .mapbox{display:flex;flex-direction:column;gap:10px;margin:6px 0 14px;padding:14px;border:1px solid var(--line2);border-radius:14px;background:var(--p2)}
-.mapbox h3{margin:0}.mapbox .steps{margin:0;padding-left:20px;display:grid;gap:4px;line-height:1.45}.mapbox a{color:#fff;text-decoration:underline}
+.mapbox h3{margin:0}.mnrow input{flex:1 1 220px;min-width:0}#mnMsg.busy{color:#fff}#mnMsg.busy::before{content:'';display:inline-block;width:10px;height:10px;margin-right:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:mnspin .8s linear infinite;vertical-align:-1px}@keyframes mnspin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){#mnMsg.busy::before{animation:none}}.mapbox .steps{margin:0;padding-left:20px;display:grid;gap:4px;line-height:1.45}.mapbox a{color:#fff;text-decoration:underline}
 .filebtn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:10px;background:#fff;color:#000;font-weight:600;cursor:pointer;flex-direction:row}
 .filebtn.ghost{background:var(--p3);color:var(--ink);border:1px solid var(--line2)}.filebtn input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .filebtn:focus-within{outline:2px solid #fff;outline-offset:2px}
@@ -6320,6 +6325,7 @@ DISMISSAL: “Ladies and gentlemen, we appreciate your patience. At this time, w
 }
 function normalize(d){
  if(!d||!Array.isArray(d.perf)||!Array.isArray(d.sets)||!d.sets.length)throw Error('That text is not a drill show file.');
+ picIn(d);
  d.title=String(d.title||'Untitled show');
  d.stepIn=clamp(+d.stepIn||30,10,60);if(!(+d.drV>=2)){d.drIn=d.stepIn;redrPending=true}d.drV=2;d.drIn=clamp(+d.drIn||d.stepIn,3,60);
  // once per show: movements made before leg actions start with the left foot in the air on the first &
@@ -7085,7 +7091,7 @@ function mapParse(text,stepIn){
  const pts=nd=>{const o=[];for(const id of nd){const n=nodes.get(id);if(!n)continue;const p=P(n[0],n[1]);if(o.length&&o[o.length-2]===p[0]&&o[o.length-1]===p[1])continue;o.push(p[0],p[1])}
   // a closed outline repeats its first corner at the end: keep it once
   if(o.length>4&&o[0]===o[o.length-2]&&o[1]===o[o.length-1])o.length-=2;return o};
- const out={id:Date.now().toString(36),b:[],r:[],a:[],t:[]};
+ const out={id:Date.now().toString(36),b:[],r:[],a:[],t:[],geo:[la0,lo0,la1,lo1]};
  const lvl=t=>{let h=mapLen(t.height);if(!(h>0)){const l=parseFloat(t['building:levels']);h=l>0?l*3.2+(t.roof_shape&&t.roof_shape!=='flat'?1.5:.6):NaN}
   if(!(h>0))h={house:7,detached:7,garage:3,shed:3,garages:3,church:14,cathedral:24,chapel:9,apartments:15,office:16,commercial:10,retail:6,school:9,hospital:18,hangar:12,warehouse:9,industrial:9,roof:4,grandstand:8,carport:3,kiosk:3}[t.building]||8;return h};
  const areaK=t=>{const l=t.landuse,le=t.leisure,n=t.natural,am=t.amenity;
@@ -7147,11 +7153,13 @@ function inPoly(p,x,y){let c=false;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2)
 function mapSolid(x,y){const F=S&&S.field;if(!F||F.kind!=='map'||!F.map||!F.map.b.length)return null;const K=mapPaths(F.map),l=K.G.get(Math.floor(x/K.cell)+','+Math.floor(y/K.cell));if(!l)return null;
  for(const i of l){const b=F.map.b[i];if(!(b[2]>2.2)&&inPoly(b[0],x,y))return'a building'}return null}
 const MAPIMG={};
-function mapImg(I){if(!I||!I.d)return null;if(MAPIMG.id===I.id)return MAPIMG.im.complete&&MAPIMG.im.naturalWidth?MAPIMG.im:null;MAPIMG.id=I.id;MAPIMG.im=new Image();MAPIMG.im.onload=()=>{F3.fieldKey='';draw()};MAPIMG.im.src=I.d;return null}
+function mapImg(I){if(!I||!I.d)return null;if(MAPIMG.id===I.id&&MAPIMG.im)return MAPIMG.im.complete&&MAPIMG.im.naturalWidth?MAPIMG.im:null;
+ let src=I.d;if(src.startsWith('ref:')){src=IMGS.get(src.slice(4));if(!src){if(MAPIMG.wait!==I.id){MAPIMG.wait=I.id;picGet(I.d.slice(4)).then(d=>{if(d){MAPIMG.wait=null;F3.fieldKey='';draw()}})}return null}}
+ MAPIMG.id=I.id;MAPIMG.im=new Image();MAPIMG.im.onload=()=>{F3.fieldKey='';BMATclear();draw()};MAPIMG.im.src=src;return null}
 // draw the place: ground, picture, green and water, streets and paths, then the building footprints
-function mapDraw(pj,lw,top){let bT=null;const F=S.field,M=F.map,o=pj(0,0),a=pj(1,0),b=pj(0,1),q=pj(37,23),fw=F.w,fh=F.h,hw=fw/2;
+function mapDraw(pj,lw,top){let bT=null,ov0=false;const F=S.field,M=F.map,o=pj(0,0),a=pj(1,0),b=pj(0,1),q=pj(37,23),fw=F.w,fh=F.h,hw=fw/2;
  const aff=Math.abs(o[0]+37*(a[0]-o[0])+23*(b[0]-o[0])-q[0])<.5&&Math.abs(o[1]+37*(a[1]-o[1])+23*(b[1]-o[1])-q[1])<.5;
- const im=mapImg(F.img);
+ const im=F.img&&F.img.sat?null:mapImg(F.img);   // a downloaded satellite photo dresses the 3D buildings, not the ground
  if(!aff){// the stand view: a perspective, drawn point by point (areas and streets only)
   if(!M)return;const path=(p,close)=>{ctx.beginPath();for(let i=0;i<p.length;i+=2){const s=pj(p[i],p[i+1]);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])}if(close)ctx.closePath()};
   for(const[p,k]of M.a){path(p,true);ctx.fillStyle=MAPK[k];ctx.fill()}
@@ -7159,20 +7167,22 @@ function mapDraw(pj,lw,top){let bT=null;const F=S.field,M=F.map,o=pj(0,0),a=pj(1
  ctx.save();ctx.transform(a[0]-o[0],a[1]-o[1],b[0]-o[0],b[1]-o[1],o[0],o[1]);const px=Math.hypot(a[0]-o[0],a[1]-o[1]);
  ctx.fillStyle='#4a5747';ctx.fillRect(-hw,0,fw,fh);
  if(im&&F.img){const I=F.img;ctx.save();ctx.globalAlpha=I.o??1;ctx.translate(I.x,I.y);ctx.scale(1,-1);ctx.drawImage(im,-I.w/2,-I.h/2,I.w,I.h);ctx.restore()}
- if(M){const K=mapPaths(M),ov=im?(F.img.o??1)>.5:false;ctx.globalAlpha=ov?.35:1;
-  for(const k in MAPK)if(K.area[k]){ctx.fillStyle=MAPK[k];ctx.fill(K.area[k])}
-  ctx.lineJoin='round';ctx.lineCap='round';
-  if(!ov)for(const[P,w,k]of K.roads)if(k!=='rail'&&k!=='path'&&k!=='steps'){ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=w+Math.max(.6,1.4/px);ctx.stroke(P)}
-  ctx.globalAlpha=ov?.55:1;
-  for(const[P,w,k]of K.roads){ctx.strokeStyle=ROADC[k];ctx.lineWidth=Math.max(w,1/px);if(k==='steps')ctx.setLineDash([.6,.4]);else if(k==='rail')ctx.setLineDash([1.2,.8]);ctx.stroke(P);ctx.setLineDash([])}
+ if(M){const K=mapPaths(M),ov=im?(F.img.o??1)>.5:false,sat=false;ov0=ov;ctx.globalAlpha=ov?.35:1;
+  // over a satellite photo the ground speaks for itself: no painted grass, streets or footprints
+  if(!sat){for(const k in MAPK)if(K.area[k]){ctx.fillStyle=MAPK[k];ctx.fill(K.area[k])}
+   ctx.lineJoin='round';ctx.lineCap='round';
+   if(!ov)for(const[P,w,k]of K.roads)if(k!=='rail'&&k!=='path'&&k!=='steps'){ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=w+Math.max(.6,1.4/px);ctx.stroke(P)}
+   ctx.globalAlpha=ov?.55:1;
+   for(const[P,w,k]of K.roads){ctx.strokeStyle=ROADC[k];ctx.lineWidth=Math.max(w,1/px);if(k==='steps')ctx.setLineDash([.6,.4]);else if(k==='rail')ctx.setLineDash([1.2,.8]);ctx.stroke(P);ctx.setLineDash([])}}
   ctx.globalAlpha=1;
   // in 3D the buildings stand up on their own; on the ground texture they leave a soft footprint only
-  if(F3TEX){ctx.fillStyle='rgba(0,0,0,.22)';ctx.fill(K.bld);ctx.fill(K.bldT)}
-  else{bT=bldTop(M,px,ov);
-   if(M.t.length&&px>1.2){ctx.fillStyle='rgba(32,70,34,.85)';for(let i=0;i<M.t.length;i+=2){ctx.beginPath();ctx.arc(M.t[i],M.t[i+1],2.4,0,7);ctx.fill()}}}}
+  if(F3TEX){if(!sat){ctx.fillStyle='rgba(0,0,0,.22)';ctx.fill(K.bld);ctx.fill(K.bldT)}}
+  else{bT=bldTop(M,px,ov,sat);
+   if(M.t.length&&px>1.2&&!sat){ctx.fillStyle='rgba(32,70,34,.85)';const th=M.th&&M.th.length===M.t.length/2?M.th:null,k=39.3701/S.stepIn;for(let i=0;i<M.t.length;i+=2){ctx.beginPath();ctx.arc(M.t[i],M.t[i+1],th?Math.min(7,Math.max(1.4,th[i/2]*.3))*k:2.4,0,7);ctx.fill()}}}}
  ctx.restore();
- if(bT&&!(F.img&&mapImg(F.img)&&(F.img.o??1)>.5))bldNames(bT,pj,px);
- if(top&&!F3TEX&&M){const[L,T]=pj(-hw,fh);ctx.save();ctx.font='500 11px Barlow, sans-serif';ctx.fillStyle='rgba(255,255,255,.75)';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText('Map data © OpenStreetMap contributors',Math.max(8,L+6),Math.max(8,T+6));ctx.restore()}}
+ if(bT&&!ov0)bldNames(bT,pj,px);
+ if(top&&!F3TEX&&M){const[L,T]=pj(-hw,fh);ctx.save();ctx.font='500 11px Barlow, sans-serif';ctx.fillStyle='rgba(255,255,255,.8)';ctx.textAlign='left';ctx.textBaseline='top';
+  ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=3;ctx.fillText('Map data © OpenStreetMap contributors'+(F.img&&F.img.sat?' · Building photos: '+F.img.sat:'')+(M.lid?' · Heights: DC lidar survey 2024':''),Math.max(8,L+6),Math.max(8,T+6));ctx.restore()}}
 // a roof outline cut into triangles (ear clipping; outlines are small, so the simple way is quick enough)
 function earClip(R){const n=R.length;if(n<3)return[];let A=0;for(let i=0;i<n;i++){const a=R[i],b=R[(i+1)%n];A+=a.x*b.y-b.x*a.y}
  const idx=[...Array(n).keys()];if(A<0)idx.reverse();const out=[],cr=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
@@ -7219,7 +7229,7 @@ function minRect(p){const pts=[];for(let i=0;i<p.length;i+=2)pts.push([p[i],p[i+
  if(best&&best.a<best.b){const t=best.a;best.a=best.b;best.b=t;const ux=best.ux;best.ux=-best.uy;best.uy=ux}   // u along the long side
  return best}
 // how one building looks: worked out once per map
-function bLook(M,i,k){const K=MAPKEEP;if(K.look&&K.look.id===M.id+':'+k&&K.look.a[i])return K.look.a[i];if(!K.look||K.look.id!==M.id+':'+k)K.look={id:M.id+':'+k,a:[]};
+function bLook(M,i,k){const K=MAPKEEP,ps=!!(S.field.img&&S.field.img.sat),lk=M.id+':'+k+(ps?'p':'');if(K.look&&K.look.id===lk&&K.look.a[i])return K.look.a[i];if(!K.look||K.look.id!==lk)K.look={id:lk,a:[]};
  const[p,h,mh,kind,name,st0]=M.b[i],st=st0||{},A=Math.abs(polyA(p))/(k*k),r=hsh(i);   // A: footprint in m²
  const tall=h>=24,big=A>1500,low=h<4.6;
  let m=st.m,sty;
@@ -7236,7 +7246,7 @@ function bLook(M,i,k){const K=MAPKEEP;if(K.look&&K.look.id===M.id+':'+k&&K.look.
  // the roof
  let rs=(st.s||'').toLowerCase();if(rs==='hip')rs='hipped';if(rs==='gable')rs='gabled';if(rs==='half-hipped'||rs==='gambrel'||rs==='mansard'||rs==='saltbox')rs=rs==='gambrel'||rs==='saltbox'?'gabled':'hipped';
  if(rs==='onion')rs='dome';if(!['flat','gabled','hipped','pyramidal','dome','skillion','round'].includes(rs))rs='';
- const R=minRect(p),rectness=R?Math.abs(polyA(p))/(4*R.a*R.b):0,nv=p.length/2;
+ let R=minRect(p);const rectness=R?Math.abs(polyA(p))/(4*R.a*R.b):0,nv=p.length/2;if(R&&st.ra)R={...R,a:R.b,b:R.a,ux:-R.uy,uy:R.ux};
  if(!rs){const pitchy=PITCH.has(kind)||((kind==='yes'||kind==='residential')&&!st.tw&&A<220&&h<=11&&!st.sh);
   rs=pitchy&&R&&rectness>.8&&nv<=10?(kind==='church'||kind==='chapel'||kind==='barn'||kind==='garage'||kind==='garages'||R.a/R.b>1.7||hsh(i,2)<.45?'gabled':'hipped'):'flat'}
  if(rs!=='flat'&&rs!=='dome'&&!(R&&rectness>.7))rs='flat';
@@ -7246,8 +7256,9 @@ function bLook(M,i,k){const K=MAPKEEP;if(K.look&&K.look.id===M.id+':'+k&&K.look.
  const top=h,eave=rs==='flat'?top:Math.max((mh||0)+2.4,top-rh);
  const rk=rs==='flat'?'flat':sty==='stone'&&(kind==='church'||kind==='chapel')?'slate':hsh(i,3)<.18?'tile':hsh(i,3)<.26?'metal':'shingle';
  const roof=okCol(st.rc)||RPAL[rk][Math.floor(hsh(i,4)*RPAL[rk].length)];
- const L={sty,wall,roof,rk,rs,eave,top,rh,R,A,shop:!!st.sh||['retail','commercial','supermarket','kiosk'].includes(kind),name:name||'',
-  par:rs==='flat'&&!low&&h>5?Math.min(1,.45+h/60):0,units:rs==='flat'&&A>320&&!low?Math.min(4,1+Math.floor(A/900)):0};
+ if(st.li&&M.hg){rs='mesh'}
+ const L={sty,wall,roof,rk,rs,eave:rs==='mesh'?top:eave,top,rh,R,A,shop:!!st.sh||['retail','commercial','supermarket','kiosk'].includes(kind),name:name||'',
+  par:rs!=='mesh'&&rs==='flat'&&!low&&h>5?Math.min(1,.45+h/60):0,units:rs==='flat'&&A>320&&!low&&!ps?Math.min(4,1+Math.floor(A/900)):0};
  return K.look.a[i]=L}
 
 /* ---- facades: one canvas per wall look, four bays by four floors, so lit and dark windows vary at night ---- */
@@ -7284,6 +7295,11 @@ function faceTex(sty,wall,ground,shop){const key=sty+wall+(ground?shop?'S':'G':'
  const mk=cv=>{const t=new T3.CanvasTexture(cv);t.wrapS=t.wrapT=T3.RepeatWrapping;t.colorSpace=T3.SRGBColorSpace;t.anisotropy=4;return t};
  return FACE[key]={map:mk(c),lit:mk(e)}}
 const BMAT=new Map();
+function BMATclear(){for(const[k,m]of BMAT)if(k.startsWith('ph')){m.map&&m.map.dispose();m.dispose();BMAT.delete(k)}}
+// the satellite photo laid on the roofs, where it lines up with the map
+function photoMat(){const I=S.field.img;if(!I||!I.sat)return null;const im=mapImg(I);if(!im)return null;
+ return bMat('ph'+[I.id,I.x,I.y,I.w,I.h].join(),()=>{const t=new T3.CanvasTexture(im);t.colorSpace=T3.SRGBColorSpace;t.anisotropy=8;
+  const m=new T3.MeshStandardMaterial({map:t,roughness:.88,side:T3.DoubleSide});m.userData.wuv={x0:I.x-I.w/2,y0:I.y-I.h/2,w:I.w,h:I.h};return m})}
 function bMat(key,make){let m=BMAT.get(key);if(!m){m=make();BMAT.set(key,m)}return m}
 function wallMat(sty,wall,ground,shop){return bMat('w'+sty+wall+(ground?shop?'S':'G':'U'),()=>{const t=faceTex(sty,wall,ground,shop);
  return new T3.MeshStandardMaterial({map:t.map,emissiveMap:t.lit,emissive:'#ffffff',emissiveIntensity:f3isNight()?1.15:0,roughness:sty==='glass'?.25:.88,metalness:sty==='glass'?.35:sty==='metal'?.3:0})})}
@@ -7300,12 +7316,15 @@ const plainMat=col=>bMat('p'+col,()=>new T3.MeshStandardMaterial({color:col,roug
 function bBuckets(){const B=new Map();return{B,get(mat){let b=B.get(mat);if(!b){b={p:[],u:[]};B.set(mat,b)}return b},
  tri(mat,a,b,c,ua=[0,0],ub=[0,0],uc=[0,0]){const q=this.get(mat);q.p.push(...a,...b,...c);q.u.push(...ua,...ub,...uc)},
  quad(mat,a,b,c,d,u0=0,v0=0,u1=1,v1=1){this.tri(mat,a,b,c,[u0,v0],[u1,v0],[u1,v1]);this.tri(mat,a,c,d,[u0,v0],[u1,v1],[u0,v1])},
- flush(g){for(const[m,q]of B){if(!q.p.length)continue;const geo=new T3.BufferGeometry();geo.setAttribute('position',new T3.Float32BufferAttribute(q.p,3));geo.setAttribute('uv',new T3.Float32BufferAttribute(q.u,2));geo.computeVertexNormals();
+ flush(g){for(const[m,q]of B){if(!q.p.length)continue;const wv=m.userData.wuv;if(wv)for(let i=0,j=0;i<q.p.length;i+=3,j+=2){q.u[j]=(q.p[i]-wv.x0)/wv.w;q.u[j+1]=(-q.p[i+2]-wv.y0)/wv.h}
+  const geo=new T3.BufferGeometry();geo.setAttribute('position',new T3.Float32BufferAttribute(q.p,3));geo.setAttribute('uv',new T3.Float32BufferAttribute(q.u,2));geo.computeVertexNormals();
   const me=new T3.Mesh(geo,m);me.castShadow=me.receiveShadow=true;g.add(me)}}}}
 
 // 3D: every building with its walls, windows, roof and rooftop plant
-function bldReal(g,M,k){const Bk=bBuckets(),BAY=3*k,FL=3.2*k,GF=3.8*k,units=[];
- for(let i=0;i<M.b.length;i++){const[p,h0,mh0]=M.b[i],n=p.length/2;if(n<3)continue;const L=bLook(M,i,k);
+function bldReal(g,M,k){const PH=photoMat(),Bk=bBuckets(),BAY=3*k,FL=3.2*k,GF=3.8*k,units=[],HGd=M.hg?hgGrid(M):null;
+ for(let i=0;i<M.b.length;i++){const[p,h0,mh0]=M.b[i],n=p.length/2;if(n<3)continue;
+  const L0=bLook(M,i,k);if(L0.rs==='mesh'&&HGd){bldMesh(Bk,M,i,L0,k,HGd,PH);continue}
+  const L=L0.rs==='mesh'?{...L0,rs:'flat'}:L0;   // its heights are still loading: a plain roof for now
   const base=(mh0||0)*k,top=L.top*k,eave=L.eave*k,ccw=polyA(p)>0;
   const ring=[];for(let j=0;j<n;j++)ring.push({x:p[2*j],y:p[2*j+1]});
   const pw=L.par*k,wallTop=eave-(L.par?pw:0);
@@ -7317,18 +7336,18 @@ function bldReal(g,M,k){const Bk=bBuckets(),BAY=3*k,FL=3.2*k,GF=3.8*k,units=[];
    if(hasG)Bk.quad(mG,A(base),Bz(base),Bz(gTop),A(gTop),0,0,nb,1);
    if(wallTop>gTop+.05)Bk.quad(mU,A(gTop),Bz(gTop),Bz(wallTop),A(wallTop),0,0,nb,nf/4);
    if(L.par)Bk.quad(mP,A(wallTop),Bz(wallTop),Bz(eave),A(eave))}
-  if(L.rs==='flat'||!L.R){const z=L.par?wallTop+.05*k:eave,rm=roofMat('flat',L.roof),s=1/(4*k);
+  if(L.rs==='flat'||!L.R){const z=L.par?wallTop+.05*k:eave,rm=PH||roofMat('flat',L.roof),s=1/(4*k);
    for(const[a,b,c]of earClip(ring)){const A=ring[a],B=ring[b],C=ring[c],up=(B.x-A.x)*(C.y-A.y)-(B.y-A.y)*(C.x-A.x)>0;const P=q=>[q.x,z,-q.y],U=q=>[q.x*s,q.y*s];if(up)Bk.tri(rm,P(A),P(B),P(C),U(A),U(B),U(C));else Bk.tri(rm,P(A),P(C),P(B),U(A),U(C),U(B))}
    if(L.par){const cap=plainMat(new T3.Color(L.wall).multiplyScalar(1.12).getStyle());   // a coping along the top of the parapet
     for(let j=0;j<n;j++){const a=ring[j],b=ring[(j+1)%n];Bk.quad(cap,[a.x,eave,-a.y],[b.x,eave,-b.y],[b.x,eave+.12*k,-b.y],[a.x,eave+.12*k,-a.y])}}
    if(L.units&&L.R){for(let u=0;u<L.units;u++){const R=L.R,su=(hsh(i,10+u)-.5)*R.a*1.1,sv=(hsh(i,20+u)-.5)*R.b*1.1,cx=R.cx+su*R.ux-sv*R.uy,cy=R.cy+su*R.uy+sv*R.ux;
      if(inPoly(p,cx,cy))units.push([cx,cy,z,(1.6+hsh(i,30+u)*2.4)*k,(1.2+hsh(i,40+u)*1.8)*k,Math.atan2(R.uy,R.ux)])}}}
-  else if(L.rs==='dome'){const R=L.R,cx=R.cx,cy=R.cy,rr=Math.min(R.a,R.b)*.95,rm=roofMat('slate',L.roof),seg=18,ring2=6,z0=eave;
+  else if(L.rs==='dome'){const R=L.R,cx=R.cx,cy=R.cy,rr=Math.min(R.a,R.b)*.95,rm=PH||roofMat('slate',L.roof),seg=18,ring2=6,z0=eave;
    const pt=(t,f)=>{const ph=f/ring2*Math.PI/2,th=t/seg*Math.PI*2;return[cx+rr*Math.cos(ph)*Math.cos(th),z0+L.rh*k*Math.sin(ph),-(cy+rr*Math.cos(ph)*Math.sin(th))]};
    for(let t=0;t<seg;t++)for(let f=0;f<ring2;f++)Bk.quad(rm,pt(t,f),pt(t+1,f),pt(t+1,f+1),pt(t,f+1),t/4,f/2,(t+1)/4,(f+1)/2);
    const rm2=roofMat('flat',RPAL.flat[0]);for(const[a,b,c]of earClip(ring)){const A=ring[a],B=ring[b],C=ring[c],up=(B.x-A.x)*(C.y-A.y)-(B.y-A.y)*(C.x-A.x)>0;const P=q=>[q.x,eave,-q.y];if(up)Bk.tri(rm2,P(A),P(B),P(C));else Bk.tri(rm2,P(A),P(C),P(B))}}
   else{// a pitched roof on the building's rectangle, a little beyond the walls
-   const R=L.R,o=.35*k,Aa=R.a+o,Bb=R.b+o,rz=eave+L.rh*k,rm=roofMat(L.rk,L.roof),gm=plainMat(L.wall);
+   const R=L.R,o=.35*k,Aa=R.a+o,Bb=R.b+o,rz=eave+L.rh*k,rm=PH||roofMat(L.rk,L.roof),gm=plainMat(L.wall);
    const W=(u,v,z)=>[R.cx+u*R.ux-v*R.uy,z,-(R.cy+u*R.uy+v*R.ux)],sl=Math.hypot(Bb,L.rh*k),tu=1/(2.2*k);
    if(L.rs==='skillion'){Bk.quad(rm,W(-Aa,-Bb,eave),W(Aa,-Bb,eave),W(Aa,Bb,rz),W(-Aa,Bb,rz),0,0,2*Aa*tu,sl*tu*2);
     Bk.tri(gm,W(-R.a,-R.b,eave),W(-R.a,R.b,rz),W(-R.a,R.b,eave));Bk.tri(gm,W(R.a,-R.b,eave),W(R.a,R.b,eave),W(R.a,R.b,rz));Bk.quad(gm,W(-R.a,R.b,eave),W(R.a,R.b,eave),W(R.a,R.b,rz),W(-R.a,R.b,rz))}
@@ -7342,11 +7361,40 @@ function bldReal(g,M,k){const Bk=bBuckets(),BAY=3*k,FL=3.2*k,GF=3.8*k,units=[];
  Bk.flush(g);
  if(units.length){const im=new T3.InstancedMesh(G3.box,bMat('unit',()=>new T3.MeshStandardMaterial({color:'#9aa0a4',roughness:.55,metalness:.35})),units.length),o=new T3.Object3D();
   units.forEach(([x,y,z,w,hh,ang],j)=>{o.position.set(x,z+hh/2,-y);o.rotation.set(0,ang,0);o.scale.set(w,hh,w*.7);o.updateMatrix();im.setMatrixAt(j,o.matrix)});im.castShadow=true;g.add(im)}}
+// a surveyed building: its walls follow the outline, and its roof is the survey itself, cut into cells about a meter across
+function bldMesh(Bk,M,i,L,k,G,PH){const F=S.field,hg=M.hg,GW=hg.w,GH=hg.h,p=M.b[i][0],n=p.length/2,cs=k*(M.cs||1);
+ const raw=(x,y)=>{let px=(x+F.w/2)/F.w*GW-.5,py=(F.h-y)/F.h*GH-.5;const a=Math.max(0,Math.min(GW-2,Math.floor(px))),b=Math.max(0,Math.min(GH-2,Math.floor(py)));px=Math.min(1,Math.max(0,px-a));py=Math.min(1,Math.max(0,py-b));
+  return G[b*GW+a]*(1-px)*(1-py)+G[b*GW+a+1]*px*(1-py)+G[(b+1)*GW+a]*(1-px)*py+G[(b+1)*GW+a+1]*px*py};
+ // the lowest a roof point may sit: the building's own eaves (low points inside it are the survey seeing past an edge)
+ let hs=[];{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(let j=0;j<p.length;j+=2){a=Math.min(a,p[j]);c=Math.max(c,p[j]);b=Math.min(b,p[j+1]);d=Math.max(d,p[j+1])}
+  for(let x=a+cs/2;x<c;x+=cs)for(let y=b+cs/2;y<d;y+=cs)if(inPoly(p,x,y))hs.push(raw(x,y));hs.sort((u,v)=>u-v)}
+ const pc=q=>hs.length?hs[Math.min(hs.length-1,Math.floor(q*hs.length))]:L.top;
+ const hi=Math.max(pc(.995),2.4)+.3,lo=Math.min(hi,Math.max(2.4,pc(.12)-.3)),z=(x,y)=>Math.max(lo,Math.min(hi,raw(x,y)))*k;
+ const ox=-F.w/2,ccw=polyA(p)>0,ring=[];for(let j=0;j<n;j++)ring.push([p[2*j],p[2*j+1]]);if(!ccw)ring.reverse();
+ // walls, split where the edge crosses the cell lines so they meet the roof cells exactly
+ const BAY=3*k,FL=3.2*k,GF=3.8*k,mU=wallMat(L.sty,L.wall,false),hasG=L.shop&&L.top*k>GF+1.2*k,mG=hasG?wallMat(L.sty,L.wall,true,true):null,base=(M.b[i][2]||0)*k;
+ for(let j=0;j<n;j++){const a=ring[j],b=ring[(j+1)%n],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<1e-4)continue;const ts=[0,1];
+  if(Math.abs(dx)>1e-9)for(let q=Math.ceil((Math.min(a[0],b[0])-ox)/cs);ox+q*cs<Math.max(a[0],b[0]);q++){const t=(ox+q*cs-a[0])/dx;if(t>0&&t<1)ts.push(t)}
+  if(Math.abs(dy)>1e-9)for(let q=Math.ceil(Math.min(a[1],b[1])/cs);q*cs<Math.max(a[1],b[1]);q++){const t=(q*cs-a[1])/dy;if(t>0&&t<1)ts.push(t)}
+  ts.sort((u,v)=>u-v);
+  for(let q=0;q+1<ts.length;q++){const t0=ts[q],t1=ts[q+1];if(t1-t0<1e-6)continue;const x0=a[0]+dx*t0,y0=a[1]+dy*t0,x1=a[0]+dx*t1,y1=a[1]+dy*t1,z0=z(x0,y0),z1=z(x1,y1),u0=len*t0/BAY/4,u1=len*t1/BAY/4;
+   const g0=hasG?Math.min(GF+base,z0):base,g1=hasG?Math.min(GF+base,z1):base,V=zz=>(zz-base-(hasG?GF:0))/FL/4;
+   if(hasG){Bk.tri(mG,[x0,base,-y0],[x1,base,-y1],[x1,g1,-y1],[u0,0],[u1,0],[u1,(g1-base)/GF]);Bk.tri(mG,[x0,base,-y0],[x1,g1,-y1],[x0,g0,-y0],[u0,0],[u1,(g1-base)/GF],[u0,(g0-base)/GF])}
+   if(z0>g0+.01||z1>g1+.01){Bk.tri(mU,[x0,g0,-y0],[x1,g1,-y1],[x1,z1,-y1],[u0,V(g0)],[u1,V(g1)],[u1,V(z1)]);Bk.tri(mU,[x0,g0,-y0],[x1,z1,-y1],[x0,z0,-y0],[u0,V(g0)],[u1,V(z1)],[u0,V(z0)])}}}
+ // the roof: the outline clipped to each cell, each corner at the surveyed height
+ const rm=PH||roofMat('flat',L.roof);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of ring){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ const clip=(P,f)=>{const o=[];for(let j=0;j<P.length;j++){const A=P[j],B=P[(j+1)%P.length],fa=f(A),fb=f(B);if(fa>=0)o.push(A);if((fa>=0)!==(fb>=0)){const t=fa/(fa-fb);o.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t])}}return o};
+ const V3=q=>[q[0],z(q[0],q[1]),-q[1]];
+ for(let cx=Math.floor((x0-ox)/cs);ox+cx*cs<x1;cx++)for(let cy=Math.floor(y0/cs);cy*cs<y1;cy++){const X0=ox+cx*cs,X1=X0+cs,Y0=cy*cs,Y1=Y0+cs;
+  const c4=[[X0,Y0],[X1,Y0],[X1,Y1],[X0,Y1]];let inside=c4.every(q=>inPoly(p,q[0],q[1]));if(inside)for(const[x,y]of ring)if(x>X0&&x<X1&&y>Y0&&y<Y1){inside=false;break}
+  if(inside){const[a,b,c,d]=c4.map(V3);Bk.tri(rm,a,b,c);Bk.tri(rm,a,c,d);continue}
+  let P=ring;P=clip(P,q=>q[0]-X0);if(P.length<3)continue;P=clip(P,q=>X1-q[0]);if(P.length<3)continue;P=clip(P,q=>q[1]-Y0);if(P.length<3)continue;P=clip(P,q=>Y1-q[1]);if(P.length<3)continue;
+  const R=P.map(q=>({x:q[0],y:q[1]}));for(const[a,b,c]of earClip(R)){const A=P[a],B=P[b],C=P[c],up=(B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0]);if(Math.abs(up)<1e-9)continue;if(up>0)Bk.tri(rm,V3(A),V3(B),V3(C));else Bk.tri(rm,V3(A),V3(C),V3(B))}}}
 // evening: windows light up
 function bldNight(n){for(const m of BMAT.values())if(m.emissiveMap)m.emissiveIntensity=n?1.15:0}
 
 // top view: shadows, roofs in their colours, ridge lines, parapets and names
-function bldTop(M,px,ov){const K=mapPaths(M),k=39.3701/S.stepIn;
+function bldTop(M,px,ov,sat){const K=mapPaths(M),k=39.3701/S.stepIn;
  if(!K.top||K.top.id!==M.id+':'+k){const shadow=[new Path2D(),new Path2D(),new Path2D()],fills=new Map(),ridges=new Path2D(),pars=new Path2D(),names=[];
   M.b.forEach((b,i)=>{const p=b[0],L=bLook(M,i,k),P=new Path2D();P.moveTo(p[0],p[1]);for(let j=2;j<p.length;j+=2)P.lineTo(p[j],p[j+1]);P.closePath();
    shadow[L.top<9?0:L.top<20?1:2].addPath(P);const fk=L.roof;(fills.get(fk)||fills.set(fk,new Path2D()).get(fk)).addPath(P);
@@ -7356,6 +7404,7 @@ function bldTop(M,px,ov){const K=mapPaths(M),k=39.3701/S.stepIn;
    if(L.name&&L.R)names.push([L.R.cx,L.R.cy,L.name,Math.min(L.R.a,L.R.b*3)*2,Math.atan2(L.R.uy,L.R.ux)])});
   K.top={id:M.id+':'+k,shadow,fills,ridges,pars,names}}
  const T=K.top;ctx.globalAlpha=1;
+ if(sat){ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=Math.max(.15,1/px);for(const P of T.fills.values())ctx.stroke(P);return T}
  // the sun from the upper left: shadows fall a little down and to the right, longer for taller buildings
  if(!ov)T.shadow.forEach((P,j)=>{const d=[.9,2,3.6][j];ctx.save();ctx.translate(d*.7,-d);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fill(P);ctx.restore()});
  for(const[c,P]of T.fills){ctx.fillStyle=ov?'rgba(222,218,210,.55)':c;ctx.fill(P)}
@@ -7371,19 +7420,138 @@ function bldNames(T,pj,px){if(!T||px<1.1)return;ctx.save();ctx.textAlign='center
 function f3map(g){const F=S.field,M=F.map;if(!M)return;const k=39.3701/S.stepIn;
  bldReal(g,M,k);
  if(M.t.length){const n=M.t.length/2,cr2=new T3.InstancedMesh(new T3.IcosahedronGeometry(1,1),MAT.tree,n),tr=new T3.InstancedMesh(new T3.CylinderGeometry(.18,.24,1,6),MAT.trunk,n),o=new T3.Object3D();
-  for(let i=0;i<n;i++){const x=M.t[2*i],y=M.t[2*i+1],s=(.85+((i*7919)%13)/40)*k;o.position.set(x,5.2*s,-y);o.scale.set(3*s,3.2*s,3*s);o.updateMatrix();cr2.setMatrixAt(i,o.matrix);o.position.set(x,1.4*s,-y);o.scale.set(s,2.8*s,s);o.updateMatrix();tr.setMatrixAt(i,o.matrix)}
+  const th=M.th&&M.th.length===n?M.th:null;
+  for(let i=0;i<n;i++){const x=M.t[2*i],y=M.t[2*i+1];
+   if(th){const H=th[i],cr=Math.min(7,Math.max(1.4,H*.3)),cy=Math.max(cr*.9,H-cr),tw=k*(1+H/18);o.position.set(x,cy*k,-y);o.scale.set(cr*k,cr*1.08*k,cr*k);o.updateMatrix();cr2.setMatrixAt(i,o.matrix);o.position.set(x,cy*k/2,-y);o.scale.set(tw,cy*k,tw);o.updateMatrix();tr.setMatrixAt(i,o.matrix);continue}
+   const s=(.85+((i*7919)%13)/40)*k;o.position.set(x,5.2*s,-y);o.scale.set(3*s,3.2*s,3*s);o.updateMatrix();cr2.setMatrixAt(i,o.matrix);o.position.set(x,1.4*s,-y);o.scale.set(s,2.8*s,s);o.updateMatrix();tr.setMatrixAt(i,o.matrix)}
   cr2.castShadow=true;g.add(cr2,tr)}}
+/* ---------- a real place from the internet: streets and buildings, a satellite photo, and 3D heights ----------
+   OpenStreetMap gives the streets and building outlines. The photo comes from the District of Columbia's aerial survey
+   (8 cm a pixel) inside DC and from the USGS National Map (about 60 cm) elsewhere in the United States. Inside DC the
+   city's lidar survey gives the height above the ground of every point, about 1 m apart: each building takes its real
+   height and roof shape from it, and every tree its place and height. All of these are public, free and need no key. */
+// Virginia west of the Chesapeake (lat, lon), roughly: its photo survey is sharper than the national one
+const VALINE=[36.54,-75.87,36.59,-83.68,37.28,-81.7,37.55,-80.3,38,-79.95,38.45,-79.3,38.9,-78.4,39.32,-77.72,39,-77.25,38.93,-77.12,38.79,-77.04,38.4,-77.2,38.25,-77,38,-76.4,37,-76.3,36.93,-76];
+function inLine(P,y,x){let n=false;for(let i=0,j=P.length-2;i<P.length;j=i,i+=2){const yi=P[i],xi=P[i+1],yj=P[j],xj=P[j+1];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)n=!n}return n}
+// the District's outline (lat, lon): the old ten-mile square, with the Potomac's Virginia shore on the southwest
+const DCLINE=[38.9955,-77.041,38.8929,-76.9094,38.7916,-77.039,38.805,-77.038,38.842,-77.033,38.86,-77.041,38.8745,-77.044,38.8837,-77.0545,38.893,-77.061,38.9022,-77.07,38.91,-77.085,38.925,-77.105,38.9342,-77.1198];
+const NET={
+ dc:{photo:'District of Columbia aerial photos 2025 (Office of the Chief Technology Officer)',lidar:'DC lidar survey 2024',res:.12,
+  in:([a,b,c,d])=>{const y=(a+c)/2,x=(b+d)/2,P=DCLINE;let n=false;for(let i=0,j=P.length-2;i<P.length;j=i,i+=2){const yi=P[i],xi=P[i+1],yj=P[j],xj=P[j+1];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)n=!n}return n},
+  img:(B,W,H)=>`https://imagery.dcgis.dc.gov/dcgis/rest/services/Ortho/Ortho_2025/ImageServer/exportImage?bbox=${B}&bboxSR=4326&imageSR=4326&size=${W},${H}&format=jpg&compressionQuality=82&bandIds=0,1,2&interpolation=RSP_BilinearInterpolation&f=image`,
+  hgt:(B,W,H)=>`https://imagery.dcgis.dc.gov/dcgis/rest/services/Lidar/nDSM_2024/ImageServer/exportImage?bbox=${B}&bboxSR=4326&imageSR=4326&size=${W},${H}&format=bsq&pixelType=F32&interpolation=RSP_BilinearInterpolation&f=image`},
+ va:{photo:'Virginia aerial photos (VGIN, VBMP)',res:.15,in:([a,b,c,d])=>inLine(VALINE,(a+c)/2,(b+d)/2),
+  img:(B,W,H)=>`https://vginmaps.vdem.virginia.gov/arcgis/rest/services/VBMP_Imagery/MostRecentImagery_WGS/MapServer/export?bbox=${B}&bboxSR=4326&imageSR=4326&size=${W},${H}&format=jpg&f=image`},
+ us:{photo:'USGS National Map orthoimagery (USDA NAIP)',res:.6,in:()=>true,
+  img:(B,W,H)=>`https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=${B}&bboxSR=4326&imageSR=4326&size=${W},${H}&format=jpg&f=image`}};
+const OSMAPI=b=>`https://api.openstreetmap.org/api/0.6/map?bbox=${b[1]},${b[0]},${b[3]},${b[2]}`;
+const GEOC=q=>`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`;
+class NetErr extends Error{}
+async function netGet(url,as){let r;try{r=await fetch(url,{mode:'cors',credentials:'omit'})}catch(e){throw new NetErr('blocked')}
+ if(!r.ok)throw new NetErr('http '+r.status);return as==='text'?r.text():as==='json'?r.json():as==='buf'?r.arrayBuffer():r.blob()}
+const netWhy=e=>e instanceof NetErr&&e.message==='blocked'?(location.hostname.endsWith('claude.ai')||location.hostname.endsWith('claudeusercontent.com')||/artifact/.test(location.hostname)?
+  'This preview inside Claude is not allowed to reach the internet. Open the app from your website or the downloaded file, then try again.':'Could not reach the map servers. Check the internet connection and try again.'):
+  e instanceof NetErr?`The map server answered with an error (${e.message}). Try again in a minute, or a smaller area.`:String(e.message||e);
+function netMsg(t,busy){const m=$('#mnMsg');if(m){m.textContent=t;m.classList.toggle('busy',!!busy)}}
+let netBusy=false;
+// pictures are kept out of the show (undo keeps many copies of it): in memory and in the browser's picture store
+const IMGS=new Map();let IDBp=null;
+function idb(){if(IDBp)return IDBp;return IDBp=new Promise(res=>{try{const r=indexedDB.open('bdd-pics',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
+async function picPut(id,d){IMGS.set(id,d);const db=await idb();if(!db)return;try{db.transaction('p','readwrite').objectStore('p').put(d,id)}catch(e){}}
+async function picGet(id){if(IMGS.has(id))return IMGS.get(id);const db=await idb();if(!db)return null;
+ return new Promise(res=>{try{const q=db.transaction('p').objectStore('p').get(id);q.onsuccess=()=>{if(q.result)IMGS.set(id,q.result);res(q.result||null)};q.onerror=()=>res(null)}catch(e){res(null)}})}
+// for a saved file or a copy of the app: the picture itself goes in
+const picOut=(k,v)=>k==='d'&&typeof v==='string'&&v.startsWith('ref:')?(IMGS.get(v.slice(4))||v):v;
+function picIn(d){const F=d&&d.field;if(!F)return;for(const I of[F.img,F.map&&F.map.hg])if(I&&typeof I.d==='string'&&I.d.startsWith('data:')){I.id=I.id||Date.now().toString(36);picPut(I.id,I.d);I.d='ref:'+I.id}}
+// the heights grid of a map, read back from its picture (once per map)
+const HG={};
+function hgGrid(M){const h=M.hg;if(!h)return null;if(HG.id===h.id){if(!HG.G&&HG.raw)HG.G=hgMax(HG.raw,h.w,h.h);return HG.G}
+ HG.id=h.id;HG.G=null;HG.raw=null;picGet(h.id).then(d=>{if(!d||HG.id!==h.id)return;const im=new Image();im.onload=()=>{if(HG.id!==h.id)return;const c=document.createElement('canvas');c.width=h.w;c.height=h.h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+  const D=x.getImageData(0,0,h.w,h.h).data,R=new Float32Array(h.w*h.h);for(let o=0;o<R.length;o++)R[o]=(D[4*o]*256+D[4*o+1])/10;HG.raw=R;F3.fieldKey='';draw()};im.src=d});return null}
+// spread each height to its neighbours (3 by 3 highest): the survey's soft fall at a roof edge stays outside the walls
+function hgMax(R,W,H){const o=new Float32Array(W*H);for(let j=0;j<H;j++)for(let i=0;i<W;i++){let m=0;for(let dj=-1;dj<=1;dj++){const y=j+dj;if(y<0||y>=H)continue;for(let di=-1;di<=1;di++){const xx=i+di;if(xx<0||xx>=W)continue;const v=R[y*W+xx];if(v>m)m=v}}o[j*W+i]=m}
+ // then a light 3 by 3 average, so a car, a chimney pot or the survey's own speckle doesn't dent the roof
+ const q=new Float32Array(W*H);for(let j=0;j<H;j++)for(let i=0;i<W;i++){let a=0,n=0;for(let dj=-1;dj<=1;dj++){const y=j+dj;if(y<0||y>=H)continue;for(let di=-1;di<=1;di++){const xx=i+di;if(xx<0||xx>=W)continue;a+=o[y*W+xx];n++}}q[j*W+i]=a/n}return q}
+const blobURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=rej;r.readAsDataURL(b)});
+
+// the box around a point: w by h meters
+function geoBox(lat,lon,w,h){const ky=110574,kx=111320*Math.cos(lat*Math.PI/180);return[lat-h/2/ky,lon-w/2/kx,lat+h/2/ky,lon+w/2/kx].map(v=>+v.toFixed(7))}
+async function geoFind(q){const m=q.trim().match(/^(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)$/);if(m)return{lat:+m[1],lon:+m[2],name:`${(+m[1]).toFixed(5)}, ${(+m[2]).toFixed(5)}`};
+ const j=await netGet(GEOC(q),'json');if(!j||!j.length)throw Error(`Could not find “${q}”. Try a street address with the city, or type the latitude and longitude.`);
+ return{lat:+j[0].lat,lon:+j[0].lon,name:String(j[0].display_name||q).split(',').slice(0,3).join(',')}}
+
+// build the whole map: find the place, bring in its streets and buildings, then the photo and heights
+async function mapBuild(q,size,label){if(netBusy)return;netBusy=true;const go=$('#mnGo');go&&(go.disabled=true);
+ try{netMsg('Finding the place…',1);const g=await geoFind(q);if(label)g.name=label;const w=size,h=Math.round(size*.72),box=geoBox(g.lat,g.lon,w,h);
+  netMsg(`Bringing in the streets and buildings around ${g.name} from OpenStreetMap…`,1);const osm=await netGet(OSMAPI(box),'text');
+  let r;try{r=mapParse(osm,S.stepIn)}catch(e){throw Error('OpenStreetMap sent nothing usable for that area.')}
+  mapApply(r,g.name,true);await mapSat(true)}
+ catch(e){netMsg(netWhy(e))}finally{netBusy=false;go&&(go.disabled=false)}}
+
+// the photo (and, in DC, the heights) for the map that is loaded
+async function mapSat(chain){const F=S.field,M=F.map;if(!M||!M.geo){netMsg('This map was brought in before maps kept where on Earth they are. Load its .osm file again (or build it here), then add the photo.');return}
+ if(netBusy&&!chain)return;netBusy=true;const bt=$('#mnSat');bt&&(bt.disabled=true);
+ try{const geo=M.geo,src=NET.dc.in(geo)?NET.dc:NET.va.in(geo)?NET.va:NET.us,B=[geo[1],geo[0],geo[3],geo[2]].join(','),dlo=geo[3]-geo[1],dla=geo[2]-geo[0];
+  const mW=dlo*111320*Math.cos((geo[0]+geo[2])/2*Math.PI/180),mH=dla*110574;
+  let W=Math.round(Math.min(4096,Math.max(1024,mW/src.res))),H=Math.round(W*dla/dlo);if(H>4096){W=Math.round(W*4096/H);H=4096}
+  netMsg(`Downloading the satellite photo (${src.photo})…`,1);
+  const blob=await netGet(src.img(B,W,H),'blob');if(!/^image\//.test(blob.type))throw Error('The photo server sent something that is not a picture. Try again in a minute.');
+  const d=await blobURL(blob),id=Date.now().toString(36);await picPut(id,d);
+  let note='';
+  if(src.hgt){netMsg('Downloading the 3D heights of the buildings and trees ('+src.lidar+')…',1);
+   const gw=Math.round(Math.min(2000,mW/1.0)),gh=Math.round(gw*dla/dlo);
+   try{const buf=await netGet(src.hgt(B,gw,gh),'buf');if(buf.byteLength<gw*gh*4)throw Error('short');
+    const n=mapLidar(F,new Float32Array(buf,0,gw*gh),gw,gh);note=` ${n.b} buildings stand at their surveyed height with their real roofs, and ${n.t} trees at their place and height, from the ${src.lidar}.`}
+   catch(e){note=' The 3D heights could not be downloaded this time, so buildings keep their mapped heights.'}}
+  else note=' Outside Washington DC there is no free height survey to draw on, so buildings keep their mapped heights and roof shapes.';
+  pushUndo();F.img={id,d:'ref:'+id,ar:F.h/F.w,x:0,y:F.h/2,w:F.w,w0:F.w,h:F.h,o:1,sat:src.photo};
+  memo=keepMemo();save();F3.fieldKey='';fieldUI();draw();
+  netMsg(`Done: the satellite photo is on the roofs of the 3D buildings.${note}`);toast('3D map ready. Try the Free cam.')}
+ catch(e){netMsg(netWhy(e))}finally{netBusy=false;bt&&(bt.disabled=false)}}
+
+// heights above the ground (meters, north row first) → each building's height and roof, and the trees
+function mapLidar(F,G,GW,GH){const M=F.map,k=39.3701/S.stepIn;
+ const at=(x,y)=>{let px=(x+F.w/2)/F.w*GW-.5,py=(F.h-y)/F.h*GH-.5;const i=Math.max(0,Math.min(GW-2,Math.floor(px))),j=Math.max(0,Math.min(GH-2,Math.floor(py)));px=Math.min(1,Math.max(0,px-i));py=Math.min(1,Math.max(0,py-j));
+  const v=(a,b)=>{const h=G[b*GW+a];return h>-50&&h<600?h:0};return v(i,j)*(1-px)*(1-py)+v(i+1,j)*px*(1-py)+v(i,j+1)*(1-px)*py+v(i+1,j+1)*px*py};
+ const edge=(p,x,y)=>{let m=1e9;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){const ax=p[j],ay=p[j+1],bx=p[i],by=p[i+1],dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/L)):0;m=Math.min(m,Math.hypot(x-ax-t*dx,y-ay-t*dy))}return m};
+ const pct=(a,q)=>a[Math.min(a.length-1,Math.max(0,Math.round(q*(a.length-1))))];let nb=0;
+ M.b.forEach(b=>{const p=b[0];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<p.length;i+=2){x0=Math.min(x0,p[i]);x1=Math.max(x1,p[i]);y0=Math.min(y0,p[i+1]);y1=Math.max(y1,p[i+1])}
+  const take=(spc,inset)=>{const o=[];for(let x=x0+spc/2;x<x1;x+=spc)for(let y=y0+spc/2;y<y1;y+=spc)if(inPoly(p,x,y)&&(!inset||edge(p,x,y)>inset))o.push([x,y,at(x,y)]);return o};
+  let sm=take(k,.9*k);if(sm.length<6)sm=take(k*.5,0);if(sm.length<3)return;
+  const hs=sm.map(s=>s[2]).sort((a,b)=>a-b),p95=pct(hs,.95),p10=pct(hs,.1);if(p95<2)return;   // not there when the survey flew
+  const st={...(b[5]||{})};delete st.s;delete st.rh;delete st.ra;st.li=1;b[1]=+Math.max(2.4,p95).toFixed(1);
+  b[5]=st;nb++});
+ // trees: the high points of the survey that are not on a building
+ const c=document.createElement('canvas');c.width=GW;c.height=GH;const x=c.getContext('2d'),sx=GW/F.w,sy=GH/F.h;
+ x.setTransform(sx,0,0,-sy,F.w/2*sx,F.h*sy);x.lineWidth=4.5/sx;x.fillStyle=x.strokeStyle='#000';
+ for(const b of M.b){const p=b[0];x.beginPath();x.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.closePath();x.fill();x.stroke()}
+ const mask=x.getImageData(0,0,GW,GH).data,cand=[];
+ // keep the heights on and next to the buildings (for their roofs), as a lossless picture: red and green hold decimeters
+ {const im=x.createImageData(GW,GH);for(let o=0;o<GW*GH;o++){const v=mask[o*4+3]>0&&G[o]>0?Math.min(65535,Math.round(G[o]*10)):0;im.data[4*o]=v>>8;im.data[4*o+1]=v&255;im.data[4*o+3]=255}
+  const c2=document.createElement('canvas');c2.width=GW;c2.height=GH;c2.getContext('2d').putImageData(im,0,0);const hid='h'+Date.now().toString(36),d=c2.toDataURL('image/png');picPut(hid,d);M.hg={id:hid,w:GW,h:GH,d:'ref:'+hid};
+  HG.id=hid;HG.G=null;HG.raw=Float32Array.from({length:GW*GH},(_,o)=>(im.data[4*o]*256+im.data[4*o+1])/10)}
+ for(let j=3;j<GH-3;j++)for(let i=3;i<GW-3;i++){const o=j*GW+i,h=G[o];if(!(h>=4&&h<45)||mask[o*4+3]>40)continue;let top=true,sum=0;
+  for(let dj=-3;dj<=3&&top;dj++)for(let di=-3;di<=3;di++){const v=G[o+dj*GW+di];if(v>h){top=false;break}sum+=v>0?v:0}
+  if(top&&sum/49>h*.45)cand.push([i,j,h])}
+ cand.sort((a,b)=>b[2]-a[2]);const keep=[];
+ for(const q of cand){if(keep.length>=3500)break;const r=Math.max(2.5,q[2]*.3)*GW/(F.w/k);let ok=true;for(const t of keep)if((t[0]-q[0])**2+(t[1]-q[1])**2<r*r){ok=false;break}if(ok)keep.push(q)}
+ M.t=[];M.th=[];for(const[i,j,h]of keep){M.t.push(+((i+.5)/GW*F.w-F.w/2).toFixed(1),+(F.h-(j+.5)/GH*F.h).toFixed(1));M.th.push(+h.toFixed(1))}
+ // roof cells: a meter across, wider on a big area so a phone keeps up
+ {let ba=0;for(const b of M.b)ba+=Math.abs(polyA(b[0]))/(k*k);M.cs=+Math.max(1,Math.sqrt(ba/60000)).toFixed(2)}
+ M.lid=1;M.id=Date.now().toString(36)+'l';return{b:nb,t:keep.length}}
 // the Field window: bring in a map file and a picture
 function mapUI(){const F=S.field,box=$('#fMap');box.hidden=F.kind!=='map';if(F.kind!=='map')return;const M=F.map,I=F.img;
  $('#mapStat').textContent=M?`${M.name?M.name+': ':''}${M.b.length} buildings, ${M.r.filter(r=>r[2]!=='path'&&r[2]!=='steps').length} streets, ${M.r.filter(r=>r[2]==='path'||r[2]==='steps').length} paths and walks, ${M.a.length} green, water and paved areas, ${M.t.length/2} trees. Buildings stand at their mapped height with their roofs, walls and windows (from the map's tags where it has them, otherwise chosen to suit each kind of building); named ones are labelled in the top view and they light up in the Evening view. The area is ${Math.round(F.w*S.stepIn/39.37)} by ${Math.round(F.h*S.stepIn/39.37)} meters (${fmt(F.w)} by ${fmt(F.h)} steps).`:'No map loaded yet.';
- $('#mapImgCtl').hidden=!I;$('#mapImgW').hidden=!!M;
+ $('#mapImgCtl').hidden=!I||!!I.sat;$('#mapImgW').hidden=!!M;$('#mnSat').hidden=!(M&&M.geo&&!(I&&I.sat));
  if(I){$('#miO').value=Math.round((I.o??1)*100);$('#miS').value=Math.round(I.w/(I.w0||I.w)*100);$('#miX').value=fmt(I.x);$('#miY').value=fmt(I.y-F.h/2)}}
 function mapLoad(file){const rd=new FileReader();rd.onload=()=>{let r;try{r=mapParse(String(rd.result),S.stepIn)}catch(e){toast(e.message==='geojson'?'That is a GeoJSON file. Export the area from openstreetmap.org instead (it saves map.osm).':'That file is not an OpenStreetMap export. On openstreetmap.org press Export, choose the area and save map.osm.');return}
-  const mx=Math.max(r.m[0],r.m[1]);if(mx>4000){toast(`That area is ${(mx/1000).toFixed(1)} km across. Export a smaller box, a few blocks around the ceremony.`);return}
-  pushUndo();const F=S.field,old={w:F.w,h:F.h};r.map.name=file.name.replace(/\.(osm|xml|json)$/i,'');F.kind='map';F.map=r.map;F.w=Math.max(10,r.w);F.h=Math.max(10,r.h);
+  mapApply(r,file.name.replace(/\.(osm|xml|json)$/i,''))};rd.readAsText(file)}
+function mapApply(r,name,quiet){const mx=Math.max(r.m[0],r.m[1]);if(mx>4000){toast(`That area is ${(mx/1000).toFixed(1)} km across. Export a smaller box, a few blocks around the ceremony.`);return}
+  pushUndo();const F=S.field,old={w:F.w,h:F.h};r.map.name=name;F.kind='map';F.map=r.map;F.w=Math.max(10,r.w);F.h=Math.max(10,r.h);
+  if(F.img&&F.img.sat)F.img=null;   // a photo of the old place
   if(F.img){F.img.x=0;F.img.y=F.h/2;F.img.w0=F.img.w=F.w;F.img.h=F.w*F.img.ar}
   normalize(S);mapCenterShow(old);memo=keepMemo();save();F3.fieldKey='';fieldUI();fit();draw();chips();
-  toast(`Imported ${r.map.b.length} buildings and ${r.map.r.length} streets and paths. The show was moved to the middle of the map; use Move the whole show to set it where the ceremony is.`)};rd.readAsText(file)}
+  if(!quiet)toast(`Imported ${r.map.b.length} buildings and ${r.map.r.length} streets and paths. The show was moved to the middle of the map; use Move the whole show to set it where the ceremony is.`)}
 // keep the show where it was relative to the middle of the area
 function mapCenterShow(old){const F=S.field,dy=F.h/2-old.h/2;if(Math.abs(dy)<.01)return;
  S.sets.forEach(s=>{for(const id in s.p){const q=s.p[id];for(const v of[q,...(q.wp||[])])v.y=+(v.y+dy).toFixed(2)}});(S.props||[]).forEach(q=>q.y=+(q.y+dy).toFixed(2))}
@@ -9734,7 +9902,7 @@ $('#dSel').onchange=dotRender;
 $('#dCopy').onclick=()=>copyText(dotText($('#dSel').value));
 $('#dCopyAll').onclick=()=>copyText(S.perf.map(p=>dotText(p.id)).join('\n\n'));
 // file
-$('#bFile').onclick=()=>{exitTime();$('#fText').value=JSON.stringify(S,null,1);$('#fMsg').textContent='';$('#dFile').showModal()};
+$('#bFile').onclick=()=>{exitTime();$('#fText').value=JSON.stringify(S,picOut,1);$('#fMsg').textContent='';$('#dFile').showModal()};
 $('#fCopy').onclick=()=>copyText($('#fText').value);
 // Inside claude.ai the page saves through the platform's downloads capability; on its own it uses a normal browser download.
 let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
@@ -9747,10 +9915,10 @@ const dlMsg=(r,ok)=>r==='saved'?ok:r==='declined'?'Download cancelled.':'This pa
 // The app's own page, without anything a hosting page added to it.
 function cleanSelf(){try{const d=new DOMParser().parseFromString(SELF,'text/html');d.querySelectorAll('script:not([data-sdp]),link:not([data-sdp]),iframe,meta[http-equiv],base').forEach(e=>e.remove());return'<!DOCTYPE html>\n'+d.documentElement.outerHTML}catch(e){return SELF}}
 const fileName=t=>(String(t||'show').replace(/[\\/:*?"<>|]+/g,'').trim().replace(/\s+/g,' ').slice(0,60)||'show');
-$('#fSave').onclick=async()=>{const n=fileName(S.title)+'.drill.json',r=await downloadFile(n,JSON.stringify(S,null,1),'application/json');$('#fMsg').textContent=dlMsg(r,`Saved “${n}”. Open it with Open file on any computer.`)};
+$('#fSave').onclick=async()=>{const n=fileName(S.title)+'.drill.json',r=await downloadFile(n,JSON.stringify(S,picOut,1),'application/json');$('#fMsg').textContent=dlMsg(r,`Saved “${n}”. Open it with Open file on any computer.`)};
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);document.body.classList.toggle('ios',IOS);
 $('#bApp').onclick=()=>{$('#aMsg').textContent='';$('#dApp').showModal()};
-$('#aGo').onclick=async()=>{const pack=$('#aEmbed').checked?JSON.stringify({id:Date.now().toString(36),show:S}).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029'):'null';
+$('#aGo').onclick=async()=>{const pack=$('#aEmbed').checked?JSON.stringify({id:Date.now().toString(36),show:S},picOut).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029'):'null';
  const html=cleanSelf().replace(/\/\*EMBED\*\/[\s\S]*?\/\*\/EMBED\*\//,()=>'/*EMBED*/'+pack+'/*/EMBED*/');
  const r=await downloadFile('Battalion-Drill-Designer.html',html,'text/html');
  $('#aMsg').textContent=dlMsg(r,'Saved Battalion-Drill-Designer.html. Check your Downloads folder.')};
@@ -9771,6 +9939,10 @@ function fieldUI(){const F=S.field,K=FIELDS[F.kind];$('#fIwo').hidden=F.kind!=='
  $('#fNote').textContent=FNOTE[F.kind];$('#fW').value=F.w;$('#fH').value=F.h;$('#fW').disabled=$('#fH').disabled=!K.edit;
  $('#fSurf').value=F.surf;$('#fSurf').disabled=!K.surf;$('#fFront').value=F.front;$('#fFront').disabled=!K.front;$('#fStep').value=S.stepIn;$('#fClr').value=S.clear;
  $('#fSize').textContent=`${fmt(F.w)} by ${fmt(F.h)} steps, about ${Math.round(F.w*S.stepIn/12)} by ${Math.round(F.h*S.stepIn/12)} feet.`;mapUI()}
+$('#mnGo').onclick=()=>{const q=$('#mnQ').value.trim();if(!q){netMsg('Type an address, a place, or a latitude and longitude first.');$('#mnQ').focus();return}mapBuild(q,+$('#mnSz').value)};
+$('#mnQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#mnGo').click()}});
+$('#fMap').addEventListener('click',e=>{const b=e.target.closest('[data-mn]');if(!b)return;$('#mnQ').value=b.textContent;mapBuild(b.dataset.mn,+$('#mnSz').value,b.textContent)});
+$('#mnSat').onclick=()=>mapSat();
 $('#mapFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)mapLoad(f)});
 $('#mapPic').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)mapPic(f)});
 $('#miDel').onclick=()=>{const F=S.field;if(!F.img)return;pushUndo();F.img=null;memo=keepMemo();save();F3.fieldKey='';fieldUI();draw()};
