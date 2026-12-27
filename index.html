@@ -4280,6 +4280,58 @@ input[type=range]{padding:0;border:0;background:transparent}
 #nojs a.go{display:block;margin:22px 0;padding:16px 18px;border-radius:14px;background:#fff;color:#000;text-decoration:none;font-weight:700;text-align:center}
 #nojs ol{padding-left:22px}#nojs li{margin:6px 0}#nojs .mu{color:#aaa;font-size:15px}
 html.js #nojs{display:none}
+/* ---- touch: no page zoom or sliding; each window scrolls on its own ---- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+body{overscroll-behavior:none}
+dialog{overscroll-behavior:contain}dialog .db{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+@media (pointer:coarse){
+ input,select,textarea{font-size:16px!important}                     /* smaller and Safari zooms in on a tap */
+ input[type=checkbox],input[type=radio]{width:22px;height:22px}
+ #ur>button,#bMoves,#bField,#bRoster,#bDot,#bFile,#bHelp,#bApp,#zIn,#zOut{min-width:44px}
+ .seg>button,.ov>button,.mode>button,#bSheetX,#pFoldAll,#pOpenAll,.mpick>button,.fh,dialog .dh button{position:relative}
+ .seg>button::after,.ov>button::after,.mode>button::after,#bSheetX::after,#pFoldAll::after,#pOpenAll::after,.mpick>button::after,.fh::after,dialog .dh button::after{content:'';position:absolute;left:0;right:0;top:-6px;bottom:-6px}
+ /* a window is a sheet: a handle to pull it down by */
+ dialog .dh{touch-action:none}
+ dialog[open]::before{content:'';position:absolute;left:50%;top:6px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:rgba(255,255,255,.28);z-index:2;pointer-events:none}
+}
+#vtOv.tap{touch-action:none}
+.vtv{max-height:62dvh;margin-inline:auto}
+/* ---- numbers that do not jiggle, headings without a lone last word ---- */
+body{font-variant-numeric:tabular-nums}
+h1,h2,h3,h4,.dh h2,legend,#busy b{text-wrap:balance}
+p,.mute,.vttip{text-wrap:pretty}
+/* ---- smooth continuous corners where the browser can draw them ---- */
+@supports (corner-shape:squircle){dialog,button:not(.dot),input,select,textarea,.vtv,.vtv2,.card,#toast,.cmdk{corner-shape:squircle}}
+/* ---- windows open and close by a transition, so one can be turned back mid-way ---- */
+dialog[open]{animation:none}
+dialog{transition:opacity .2s ease,transform .22s cubic-bezier(.2,.8,.2,1),overlay .22s allow-discrete,display .22s allow-discrete}
+dialog:not([open]){opacity:0;transform:translateY(14px) scale(.985)}
+dialog[open]{opacity:1;transform:none}
+@starting-style{dialog[open]{opacity:0;transform:translateY(14px) scale(.985)}}
+dialog::backdrop{transition:background-color .2s,overlay .22s allow-discrete,display .22s allow-discrete}
+dialog.drag{transition:none}
+@media (prefers-reduced-motion:reduce){dialog,dialog::backdrop{transition:none}}
+/* ---- skeletons instead of spinners ---- */
+.skel{background:linear-gradient(90deg,#1b1b1b 25%,#2c2c2c 37%,#1b1b1b 63%);background-size:400% 100%;animation:skel 1.3s ease infinite;border-radius:6px}
+@keyframes skel{0%{background-position:100% 50%}100%{background-position:0 50%}}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}}
+#busy i{display:none}
+#busy .skg{display:grid;grid-template-columns:repeat(8,14px);gap:7px;margin-bottom:4px}#busy .skg span{width:14px;height:14px;border-radius:50%}
+#busy .skl{width:220px;height:12px}#busy .skl.s{width:150px}
+#mnMsg.busy::before{display:none}#mnMsg.busy{display:block}#mnMsg.busy::after{content:'';display:block;height:10px;margin-top:8px;border-radius:5px;background:linear-gradient(90deg,#1b1b1b 25%,#2c2c2c 37%,#1b1b1b 63%);background-size:400% 100%;animation:skel 1.3s ease infinite}
+.vtcells.skeleton{display:flex;gap:6px;flex-wrap:wrap}.vtcells.skeleton i{width:44px;height:40px;display:block}
+/* ---- undo toast ---- */
+#toast.act{pointer-events:auto;display:flex;align-items:center;gap:12px}
+#toast button{background:#000;color:#fff;border:0;border-radius:8px;padding:6px 12px;font:inherit;font-weight:700;min-height:34px}
+/* ---- command menu ---- */
+#dCmd{width:min(560px,calc(100vw - 16px));padding:0;top:12vh;margin-top:0}
+#dCmd input{width:100%;box-sizing:border-box;background:transparent;border:0;border-bottom:1px solid var(--line2);color:var(--ink);font-size:17px;padding:16px 18px;outline:none}
+#cmdL{list-style:none;margin:0;padding:6px;max-height:min(52vh,420px);overflow:auto;overscroll-behavior:contain}
+#cmdL li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:9px;cursor:pointer;min-height:24px}
+#cmdL li.on{background:#fff;color:#000}#dCmd kbd,#cmdL kbd{background:transparent!important;color:inherit!important;box-shadow:none!important;min-width:0;height:auto;display:inline-block}#cmdL li small{opacity:.6;margin-left:auto;white-space:nowrap}
+kbd{font:600 12px/1 system-ui,sans-serif;border:1px solid currentColor;border-bottom-width:2px;border-radius:5px;padding:2px 5px;opacity:.8;margin-left:4px}
+#cmdF{display:flex;gap:14px;padding:9px 16px;border-top:1px solid var(--line2);font-size:12px;color:var(--mute)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
@@ -4757,7 +4809,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <dialog id="dHelp" class="big">
   <div class="dh"><h2>Help: how to use the app</h2><button data-close>Done</button></div>
   <div class="db hb">
-    <div class="hv"><video id="hVid" controls playsinline preload="metadata" poster=""><track kind="captions" srclang="en" label="English" default></video>
+    <div class="hv"><video id="hVid" controls playsinline preload="metadata" poster="data:image/jpeg;base64,/9j//gAQTGF2YzYwLjMxLjEwMgD/2wBDAAgMDA4MDhAQEBAQEBMSExQUFBMTExMUFBQVFRUZGRkVFRUUFBUVGBgZGRscGxoaGRocHB4eHiQkIiIqKiszMz7/xABeAAEBAQEBAQAAAAAAAAAAAAAABAUCAwcBAQEBAAAAAAAAAAAAAAAAAAABAhAAAgIBAwUBAAAAAAAAAAAAAAECEQMhcRIEYhRhkTIRAQAAAAAAAAAAAAAAAAAAAAD/wAARCAASACADASIAAhEAAxEA/9oADAMBAAIRAxEAPwD4y+nksUclqpNqr109EtM0YZ3CPHjF7pHXkdkPiNjLpgtyTU3+UttCagPYAEAAAf/Z"><track kind="captions" srclang="en" label="English" default></video>
      <p id="hMsg" class="mute" hidden></p></div>
     <div class="hside"><h3>Chapters</h3><div id="hCh"><button data-t="0"><b>0:00</b> Welcome</button><button data-t="55"><b>0:55</b> Play a show</button><button data-t="70"><b>1:10</b> 3D views</button><button data-t="95"><b>1:35</b> Write a drill</button><button data-t="128"><b>2:08</b> Formation tools</button><button data-t="153"><b>2:33</b> Battalion</button><button data-t="167"><b>2:47</b> Maps</button><button data-t="182"><b>3:02</b> Build a real place</button><button data-t="238"><b>3:58</b> Roster and dot sheets</button><button data-t="251"><b>4:11</b> Get the app</button><button data-t="264"><b>4:24</b> iPhone and iPad</button><button data-t="287"><b>4:47</b> Phone controls</button><button data-t="335"><b>5:35</b> Map on the phone</button></div>
      <p class="mute">A walkthrough with voiceover, about six minutes: on a computer, then on an iPhone or iPad. Captions are on; switch them off in the player.</p></div>
@@ -4861,7 +4913,15 @@ figcaption{font-size:13px;color:var(--mute);padding:6px 10px;border-top:1px soli
     <div class="vtr">
       <label class="vtf"><span>1. Choose a video of one Marine doing the movement</span><input id="vtFile" type="file" accept="video/*"></label>
       <p class="mute vttip">Film him from the front with the whole body and rifle in the picture, the camera still and level, in good light. Use a fixed tempo you know. The video stays on this device.</p>
+      <label class="vtf"><span>Optional: the same movement filmed from his side</span><input id="vtFile2" type="file" accept="video/*"></label>
+      <p class="mute vttip">From the front the app cannot see how far the rifle tips toward or away from him; from the side it can. Film both at once (two phones, one in front, one at his side), or film the movement again from the side at the same tempo. The app lines the two up by his hands and feet.</p>
+      <div id="vtSideBox" hidden>
+        <div class="vtv2"><video id="vtVid2" playsinline muted></video><canvas id="vtOv2" aria-hidden="true"></canvas></div>
+        <div class="row vtrow"><label>The side video runs <input id="vtOff" type="number" step="0.05"> s after the front one</label><button id="vtSideClr">Remove</button></div>
+        <p class="mute vtcol" id="vtSideS"></p>
+      </div>
       <div id="vtWork" hidden>
+        <div class="row vtrow"><label>This video is <select id="vtKind"><option value="drill">a drill movement (the rifle always in a hand)</option><option value="spin">a spin or toss (the rifle can leave his hands)</option></select></label></div>
         <div class="row vtrow"><label>He faces <select id="vtFace"><option value="0">the camera</option><option value="1">away from the camera</option></select></label></div>
         <div class="row vtrow"><button id="vtMark">Mark the rifle on this frame</button><button id="vtMarkClr" hidden>Clear marks</button></div>
         <p class="mute vtcol">Where it loses the rifle, pause there, press Mark and tap the butt, then the muzzle. It follows the rifle on from each mark. <b id="vtMarkS"></b></p>
@@ -4877,14 +4937,14 @@ figcaption{font-size:13px;color:var(--mute);padding:6px 10px;border-top:1px soli
         <div class="row vtrow"><button id="vtMake" disabled>Make the movement</button></div>
       </div>
       <p id="vtMsg" role="status" class="vtmsg"></p>
-      <p class="mute vttip">The rifle is found by its colour (brown wood, or what you tapped) and by what moves that is neither him nor the room, and drawn on the video in green; it is followed from frame to frame. A camera held low or high is allowed for: from below, a rifle held out in front looks higher than it is, and the app puts it back where it really is. the gold line is the position each half count gets. Each half count snaps to a standard position (attention, port, right or left shoulder, present, ceremonial at ease, inspection, trail) when he is close to one; otherwise the rifle is placed where the picture shows it (marked Own). A count it cannot see is left out, and the builder moves the rifle smoothly between the counts either side. Spins and tosses are not tracked yet, and a still camera works best: the app learns the room so it can tell the rifle from it. The new movement opens in the builder to check and adjust. Tracking by Google MediaPipe, loaded from the app’s website the first time.</p>
+      <p class="mute vttip">The rifle is found by its colour (brown wood, or what you tapped) and by what moves that is neither him nor the room, and drawn on the video in green; it is followed from frame to frame. A camera held low or high is allowed for: from below, a rifle held out in front looks higher than it is, and the app puts it back where it really is. the gold line is the position each half count gets. Each half count snaps to a standard position (attention, port, right or left shoulder, present, ceremonial at ease, inspection, trail) when he is close to one; otherwise the rifle is placed where the picture shows it (marked Own). A count it cannot see is left out, and the builder moves the rifle smoothly between the counts either side. Say whether it is a drill movement or a spin: in a drill movement anything that does not touch one of his hands is not taken for the rifle; in a spin the rifle may leave his hands (a rifle in the air is not placed yet). A second video from his side shows how far the rifle tips toward or away from him. A still camera works best: the app learns the room so it can tell the rifle from it. The new movement opens in the builder to check and adjust. Tracking by Google MediaPipe, loaded from the app’s website the first time.</p>
     </div>
   </div>
 </dialog>
 <style>
 #dVT .vtb{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:14px 18px;height:calc(100% - 72px);overflow:auto}
 .vtv{position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:16/9}.vtv video{width:100%;height:100%;display:block;object-fit:contain}
-#vtOv{position:absolute;left:0;top:0;pointer-events:none}#vtOv.tap{pointer-events:auto;cursor:crosshair}#vtTap.on,#vtMark.on{background:var(--acc,#c9a227);color:#000}.vtcol{margin:.2em 0 .6em;font-size:.85em}
+#vtOv,#vtOv2{position:absolute;left:0;top:0;pointer-events:none}.vtv2{position:relative;background:#000;border-radius:10px;overflow:hidden;height:200px;margin:.3em 0}.vtv2 video{width:100%;height:200px;display:block;object-fit:contain}#vtOv.tap{pointer-events:auto;cursor:crosshair}#vtTap.on,#vtMark.on{background:var(--acc,#c9a227);color:#000}.vtcol{margin:.2em 0 .6em;font-size:.85em}
 .vtcells{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}.vtcells button{min-height:0;padding:4px 6px;display:grid;gap:0;min-width:46px;font-size:12px;line-height:1.15}
 .vtcells button small{font-size:11px;color:var(--mute)}.vtcells button.std{border-color:#fff}.vtcells button.own{border-style:dashed}.vtcells button.none{opacity:.45}
 .vtf{display:grid;gap:6px;margin:12px 0 4px;font-weight:600}.vttip{font-size:13px;margin:4px 0}.vtrow{gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.vtrow input[type=number]{width:72px}
@@ -9048,7 +9108,7 @@ $('#tClean').onclick=()=>setClean(true);$('#unClean').onclick=()=>setClean(false
 const SHICON={box:sv('<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9" opacity=".55"/>'),cyl:sv('<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/>'),
  cone:sv('<path d="M12 3L5 18c0 1.7 3.1 3 7 3s7-1.3 7-3z"/><path d="M5 18c0-1.7 3.1-3 7-3s7 1.3 7 3" opacity=".55"/>'),sphere:sv('<circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3" opacity=".55"/>'),pyr:sv('<path d="M12 3L3 18l9 3 9-3z"/><path d="M12 3v18" opacity=".55"/>')};
 const swatches=(c,id)=>`<div class=sw>${SWATCH.map(x=>`<button data-col="${x}" data-for=${id} class="${x===c?'pick':''}" style="--c:${x}" aria-label="Color ${x}"></button>`).join('')}<input id=${id} type=color value="${c}" aria-label="Custom color"></div>`;
-function delProp(p){exitTime();pushUndo();S.props=S.props.filter(q=>q!==p);selP=null;changed();panel();toast('Shape deleted. Undo brings it back.')}
+function delProp(p){exitTime();pushUndo();S.props=S.props.filter(q=>q!==p);selP=null;changed();panel();toastUndo('Shape deleted.')}
 function timingUI(s,ids){const c=s.c,pl=planOf(s.p[ids[0]],c),same=ids.every(id=>JSON.stringify(planOf(s.p[id],c))===JSON.stringify(pl)),tot=planSum(pl);
  return`<h4>Timing in this set</h4>
  <div class=tmbar aria-label="Timing: ${esc(planTxt(pl))}">${pl.map(x=>`<i class=${x.k} style="flex:${x.n}" title="${TMN[x.k]} ${fmt(x.n)} counts${x.k==='sl'?` (${fmt(x.n/2)} steps)`:''}">${TMS[x.k]} ${fmt(x.n)}</i>`).join('')}</div>
@@ -9777,7 +9837,7 @@ function play(){
  if(!timeMode)playT=segs()[cur].t0;if(playT>=tot-1e-6)playT=0;timeMode=true;playing=true;lastTs=performance.now();$('#bPlay').textContent='❚❚ Pause';sndStart();requestAnimationFrame(tick)}
 function tick(ts){if(!playing)return;playT+=(ts-lastTs)/1000*tempoAt(playT)/60;lastTs=ts;sndTick();const tot=total();if(playT>=tot){playT=tot;stopPlay()}if(playStop&&playT>=playStop){playT=playStop;playStop=0;stopPlay()}draw();readout();liveChip();if(playing)requestAnimationFrame(tick)}
 function stopPlay(){playing=false;playStop=0;$('#bPlay').textContent='▶ Play';sndStop()}
-let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
+let tt;function toast(m){const t=$('#toast');t.classList.remove('act');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
 function invSel(){const all=S.perf.map(p=>p.id).filter(id=>set().p[id]);sel=new Set(all.filter(id=>!sel.has(id)));selP=null;panel();draw();toast(sel.size?`${sel.size} Marine${sel.size===1?'':'s'} selected: everyone who wasn't.`:'Everyone was selected, so now nobody is.')}
 function setTool(t){const T=TOOLS[t];if(T.act){invSel();return}if(T.cz){chOpt.into=T.cz;chOpt.ci=T.cz==='circle';if(T.cz==='box'){chOpt.xr=3;chOpt.xf=8}if(FOLD)FOLD['s:chaos walk']=0}
  tool=t;renderAll();setViewUI();if(view.mode!=='top'&&(T.form||T.cz))toast(`${T.cz?'Chaos tools':'Formation tools'} work in Top view. Press 1 (or tap Top) to switch.`)}
@@ -10011,7 +10071,7 @@ $('#sFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(SND.el){SN
 $('#scrub').addEventListener('input',e=>{stopPlay();timeMode=true;playT=+e.target.value;draw();readout();liveChip()});
 $('#tempo').addEventListener('change',e=>{pushUndo();S.tempo=clamp(Math.round(+e.target.value||120),30,240);e.target.value=S.tempo;save();readout()});
 $('#bAdd').onclick=()=>{exitTime();pushUndo();const s=set();S.sets.splice(cur+1,0,{n:`Set ${S.sets.length+1}`,c:8,h:0,note:'',p:Object.fromEntries(Object.entries(JSON.parse(JSON.stringify(s.p))).map(([k,v])=>{delete v.tm;delete v.fc;delete v.fs;delete v.wp;delete v.dr;delete v.ss;delete v.ex;delete v.lag;return[k,v]}))});cur++;memo=keepMemo();save();renderAll();toast('New set added. Move Marines to their next spots.')};
-$('#bDel').onclick=()=>{if(S.sets.length<2)return toast('A show needs at least one set.');exitTime();pushUndo();S.sets.splice(cur,1);cur=clamp(cur,0,S.sets.length-1);memo=keepMemo();save();renderAll();toast('Set deleted. Undo brings it back.')};
+$('#bDel').onclick=()=>{if(S.sets.length<2)return toast('A show needs at least one set.');exitTime();pushUndo();S.sets.splice(cur,1);cur=clamp(cur,0,S.sets.length-1);memo=keepMemo();save();renderAll();toastUndo('Set deleted.')};
 $('#bUndo').onclick=undo;$('#bRedo').onclick=redo;
 $('#title').addEventListener('input',e=>{S.title=e.target.value;save()});
 const tg=(id,on)=>$(id).classList.toggle('on',on);
@@ -10171,7 +10231,8 @@ const VT={woodW:1,upW:.3,noneU:1,lcR:5,rc:null,rlen:null,marks:[],marking:null,c
 const VTBASE=()=>location.protocol==='file:'?HELPWEB:new URL('./',location.href).href;
 const VTM=[0,11,12,13,14,15,16,17,18,19,20,23,24,25,26,27,28,29,30,31,32];
 const VTBONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[27,31],[24,26],[26,28],[28,32],[15,19],[16,20]];
-async function vtLoad(say){if(VT.pl)return VT.pl;say('Loading the tracker (about 19 MB, only the first time)…');
+function vtLoad(say){if(VT.pl)return Promise.resolve(VT.pl);if(VT.plP){say('Loading the tracker (about 19 MB, only the first time)…');return VT.plP}return VT.plP=vtLoad0(say).catch(e=>{VT.plP=null;throw e})}
+async function vtLoad0(say){if(VT.pl)return VT.pl;say('Loading the tracker (about 19 MB, only the first time)…');
  // from this copy's own folder; where that is not allowed (or not there), from the app's website
  let base=VTBASE(),mod;try{mod=await import(base+'track/vision_bundle.mjs')}catch(e){if(base===HELPWEB)throw e;base=HELPWEB;mod=await import(base+'track/vision_bundle.mjs')}const fs=await mod.FilesetResolver.forVisionTasks(base+'track/wasm');
  const mk=d=>mod.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:base+'track/pose_landmarker_full.task',delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.4,minTrackingConfidence:.4,outputSegmentationMasks:true});
@@ -10244,7 +10305,8 @@ function vtPerson(res,W,H){const m=res&&res.segmentationMasks&&res.segmentationM
 // followed from the frame before, nothing), the run that moves the way a held rifle can. A roof line or a post that wins
 // in a frame or two is passed over when the rifle carries on elsewhere
 function vtPick(){const S=VT.S.filter(x=>x.f);if(S.length<3)return;
- const C=S.map(x=>{const f=x.f,o=[],add=(r,u)=>{if(!r||o.some(q=>q.r===r))return;o.push({r,u})},d=f.rdet;
+ const drill=VT.kind!=='spin',hand=(f,r)=>{const kp=f.shPx/1.82,ux=r.B[0]-r.A[0],uy=r.B[1]-r.A[1],L=Math.hypot(ux,uy)||1;return Math.min(...[15,16,17,18,19,20].map(h=>{const tt=clamp(((f.P[h][0]-r.A[0])*ux+(f.P[h][1]-r.A[1])*uy)/L,0,L);return Math.hypot(f.P[h][0]-r.A[0]-ux/L*tt,f.P[h][1]-r.A[1]-uy/L*tt)}))/(RL*kp)};
+ const C=S.map(x=>{const f=x.f,o=[],add=(r,u)=>{if(!r||o.some(q=>q.r===r))return;if(drill&&!r.man){const h=hand(f,r);if(h>.32)u+=3;else if(h>.2)u+=(h-.2)*20}o.push({r,u})},d=f.rdet;
   if(f.rcol&&f.rcol.man){o.push({r:f.rcol,u:-100});return o}
   if(f.rcol)add(f.rcol,f.rcol.trk?.35:0);if(d){add(d,0);for(const a of d.alt||[])add(a,.15+.9*(1-a.sc/(d.sc||1)))}
   o.push({r:null,u:VT.noneU});return o});
@@ -10475,18 +10537,37 @@ function vtKeyCol(f,s,prev,rh,lh,wd){const r=f.rcol,k0=s/f.s0,kp=f.shPx/1.82;
  const seen=L0+Math.max(r.eA,r.eB),woodOnly=r.fc==null||r.fc>.75,q=qX!=null?qX:fromTip||woodOnly?1:clamp(seen/Lpx,.8,1),   // part of it hidden: taken as across him, not toward the camera
  Mp=[A[0]+ux*Lpx*q,A[1]+uy*Lpx*q],dz=Math.sqrt(Math.max(0,1-q*q))*RL;
  const grip=V.len(V.s(rh,lh))<.1?rh:(Math.hypot(f.P[16][0]-A[0]-ux*L0*.3,f.P[16][1]-A[1]-uy*L0*.3)<Math.hypot(f.P[15][0]-A[0]-ux*L0*.3,f.P[15][1]-A[1]-uy*L0*.3)?rh:lh),z=clamp(grip[2],-.2,.6);
- const b0=V.m(f.fromPx(A,z/k0),k0),m0=V.m(f.fromPx(Mp,(z+dz)/k0),k0);   // the muzzle at its own nearness, so it lands where it was seen
+ let b0=V.m(f.fromPx(A,z/k0),k0),m0=V.m(f.fromPx(Mp,(z+dz)/k0),k0);   // the muzzle at its own nearness, so it lands where it was seen
+ // with a video from his side of the same moment: the front gives the rifle's slant across him, the side its slant
+ // toward or away from him, and how far in front of him the butt is. Together, the rifle's true direction
+ let d3=null;{const sd=f.sd;if(sd&&sd.rcol&&sd.shPx>20&&!r.man){const sr=sd.rcol,P2=sd.P,kps=sd.shPx/1.82;
+  // which way he faces in the side picture: his toes are ahead of his heels, his nose ahead of his ears
+  const fw=Math.sign((P2[31][0]+P2[32][0]-P2[29][0]-P2[30][0])+(2*P2[0][0]-P2[7][0]-P2[8][0])*.5)||1,
+   g2=Math.max(...[27,28,29,30,31,32].map(k=>P2[k][1])),hx=(P2[23][0]+P2[24][0])/2,toB=q=>[(q[0]-hx)*fw/kps,(g2-q[1])/kps];   // side pixels to his forward and up
+  let Bs=sr.buttA===false?sr.B:sr.A,Ms=sr.buttA===false?sr.A:sr.B;
+  const fv=V.s(m0,b0),Lfp=Math.hypot(fv[0],fv[1]),bS0=toB(Bs),mS0=toB(Ms);let sz=mS0[0]-bS0[0],sy=mS0[1]-bS0[1];const Lsp=Math.hypot(sz,sy);
+  if(Lsp>.25*RL&&Lfp>1e-6){sz/=Lsp;sy/=Lsp;const Ls=clamp(Lsp/RL,0,1),fx=fv[0]/Lfp,fy=fv[1]/Lfp,Lf=clamp(L0/(RL*kp),0,1);
+   // which end is the butt: as the front has it, where both show the rifle slanting up or down
+   if(Math.abs(fy)>.2&&Math.abs(sy)>.2&&Math.sign(fy)!==Math.sign(sy)){sz=-sz;sy=-sy;[Bs,Ms]=[Ms,Bs]}
+   // the direction that slants both ways at once; for a rifle near level in both, from how long it looks in each
+   const cr=[fx*sy,fy*sy,fy*sz],cl=Math.hypot(...cr),dl=[fx*Lf,(fy*Lf+sy*Ls)/2,sz*Ls],dll=Math.hypot(...dl)||1,dn=dl.map(q=>q/dll);
+   let cn=cl>1e-6?cr.map(q=>q/cl):dn;if(cn[0]*dn[0]+cn[1]*dn[1]+cn[2]*dn[2]<0)cn=cn.map(q=>-q);
+   const w=clamp(Math.min(Math.abs(fy),Math.abs(sy))/.35,0,1),dd=cn.map((q,i)=>w*q+(1-w)*dn[i]),dL=Math.hypot(...dd)||1;d3=dd.map(q=>q/dL);
+   // the butt's distance in front of him: on the side picture's rifle line at the butt's height (or its butt end, if level)
+   const p1=toB(Bs),p2=toB(Ms);let zb;if(Math.abs(p2[1]-p1[1])>.15*RL){const tt=clamp((b0[1]-p1[1])/(p2[1]-p1[1]),-.5,1.5);zb=p1[0]+(p2[0]-p1[0])*tt}else zb=p1[0];
+   zb=clamp(zb,-.5,.9);b0=V.m(f.fromPx(A,zb/k0),k0);m0=V.a(b0,V.m(d3,RL))}}}
  // the builder's rifle is always its own length: his hand stays at the same share of the way along it as on his rifle
  const dv=V.s(m0,b0),Lr=V.len(dv)||1,du=V.m(dv,1/Lr),gt=clamp(V.len(V.s(grip,b0))&&((grip[0]-b0[0])*du[0]+(grip[1]-b0[1])*du[1]+(grip[2]-b0[2])*du[2])/Lr,0,1),
   gp=V.a(b0,V.m(du,gt*Lr)),b=V.s(gp,V.m(du,gt*RL)),m=V.a(b,V.m(du,RL));
  // a standard position, if its rifle is where this one is in the picture
  let best=null;for(const sk of STDA){const T=tplKey(sk,0),tb=f.toPx(T.b.map(v=>v/k0)),tm=f.toPx(T.m.map(v=>v/k0)),tdx=tm[0]-tb[0],tdy=tm[1]-tb[1],tl=Math.hypot(tdx,tdy)||1;
   const ang=Math.acos(clamp((tdx*ux+tdy*uy)/tl,-1,1)),be=Math.hypot(tb[0]-A[0],tb[1]-A[1])/f.shPx;const gT=geo(T);
-  const e=2*be+.7*ang+.25*(Math.min(.6,wd(rh,handPos(T.rh,T.b,gT.dir)))+Math.min(.6,wd(lh,handPos(T.lh,T.b,gT.dir))))+(VT.prior[sk]||0)*.5;if(!best||e<best.e)best={e,sk}}
+  const a3=d3?Math.acos(clamp((()=>{const td=V.n(V.s(T.m,T.b));return td[0]*d3[0]+td[1]*d3[1]+td[2]*d3[2]})(),-1,1)):0;
+  const e=2*be+.7*ang+(d3?Math.max(0,a3-.3)*2.5:0)+.25*(Math.min(.6,wd(rh,handPos(T.rh,T.b,gT.dir)))+Math.min(.6,wd(lh,handPos(T.lh,T.b,gT.dir))))+(VT.prior[sk]||0)*.5;if(!best||e<best.e)best={e,sk}}
  if(best&&best.e<VT.snapC)return{std:best.sk,e:best.e,...tplKey(best.sk,0),seen:1};
  const near=(h,b,m)=>{const d=V.s(m,b),L=V.len(d),t=clamp(((h[0]-b[0])*d[0]+(h[1]-b[1])*d[1]+(h[2]-b[2])*d[2])/(L*L),0,1),qq=V.a(b,V.m(d,t));return{dist:Math.hypot(h[0]-qq[0],h[1]-qq[1]),g:t}};
- const R1=near(rh,b,m),L1=near(lh,b,m);
- return{b:b.map(v=>+v.toFixed(3)),m:m.map(v=>+v.toFixed(3)),vb:b0,vm:m0,rh:R1.dist<.2?{g:+R1.g.toFixed(3)}:{p:rh},lh:L1.dist<.2?{g:+L1.g.toFixed(3)}:{p:lh},sp:{ax:'side',n:0},e:best?best.e:9,near:best&&best.sk,seen:1}}
+ const R1=near(rh,b,m),L1=near(lh,b,m);if(VT.kind!=='spin'&&R1.dist>=.2&&L1.dist>=.2){if(R1.dist<=L1.dist)R1.dist=0;else L1.dist=0}
+ return{b:b.map(v=>+v.toFixed(3)),m:m.map(v=>+v.toFixed(3)),vb:b0,vm:m0,rh:R1.dist<.2?{g:+R1.g.toFixed(3)}:{p:rh},lh:L1.dist<.2?{g:+L1.g.toFixed(3)}:{p:lh},sp:{ax:'side',n:0},e:best?best.e:9,near:best&&best.sk,seen:1,side:d3?1:0}}
 // counts from the sound: rifle slaps and heel clicks are sharp, so the beat is the steady spacing of the loudest onsets
 async function vtBeats(file){const ac=new(window.AudioContext||window.webkitAudioContext)();try{const buf=await ac.decodeAudioData(await file.arrayBuffer());
  const x=buf.getChannelData(0),sr=buf.sampleRate,hop=Math.round(sr/100),n=Math.floor(x.length/hop),en=new Float32Array(n);
@@ -10511,8 +10592,16 @@ async function vtBeats(file){const ac=new(window.AudioContext||window.webkitAudi
 function vtUI(){const d=$('#dVT');if(d.dataset.on)return;d.dataset.on=1;
  const v=$('#vtVid'),ov=$('#vtOv'),msg=t=>{$('#vtMsg').textContent=t};
  const fit=()=>{const r=v.getBoundingClientRect();ov.width=Math.round(r.width*(devicePixelRatio||1));ov.height=Math.round(r.height*(devicePixelRatio||1));ov.style.width=r.width+'px';ov.style.height=r.height+'px';vtDraw()};
- $('#vtFile').onchange=e=>{const f=e.target.files[0];if(!f)return;VT.beats=null;VT.manualT=0;VT.file=f;if(VT.url)URL.revokeObjectURL(VT.url);VT.url=URL.createObjectURL(f);v.src=VT.url;VT.S=[];VT.keys=null;VT.t1=null;$('#vtMake').disabled=true;$('#vtCells').innerHTML='';
+ $('#vtFile').onchange=e=>{const f=e.target.files[0];if(!f)return;VT.beats=null;VT.manualT=0;VT.file=f;if(VT.url)URL.revokeObjectURL(VT.url);VT.url=URL.createObjectURL(f);v.src=VT.url;VT.S=[];VT.keys=null;VT.t1=null;$('#vtMake').disabled=true;$('#vtCells').innerHTML='';VT.reTrack=0;if(VT.side){VT.side.off=null;VT.side.map=null}
   VT.bg=null;v.onloadedmetadata=()=>{$('#vtWork').hidden=false;$('#vtName').value=f.name.replace(/\.[^.]+$/,'').slice(0,40);$('#vtN').value='';$('#vtT1').textContent='start';msg('Press Track the video. It takes about as long as the video on a phone, a few times that on an older one.');setTimeout(fit,50)}};
+ const v2=$('#vtVid2'),ov2=$('#vtOv2'),fit2=()=>{const r=v2.getBoundingClientRect();ov2.width=Math.round(r.width*(devicePixelRatio||1));ov2.height=Math.round(r.height*(devicePixelRatio||1));ov2.style.width=r.width+'px';ov2.style.height=r.height+'px';vtDraw2()};
+ $('#vtFile2').onchange=e=>{const f=e.target.files[0];if(!f)return;if(VT.url2)URL.revokeObjectURL(VT.url2);VT.url2=URL.createObjectURL(f);v2.src=VT.url2;VT.side=null;VT.offMan=null;
+  v2.onloadedmetadata=()=>{$('#vtSideBox').hidden=false;$('#vtOff').value='';$('#vtSideS').textContent='';setTimeout(fit2,50);msg(VT.S.length?'Press Track the video again: the side video is tracked, then put together with the front one.':'Now choose the front video too, then press Track the video.')}};
+ $('#vtSideClr').onclick=()=>{VT.side=null;VT.offMan=null;v2.removeAttribute('src');v2.load();$('#vtFile2').value='';$('#vtSideBox').hidden=true;if(VT.S.length)vtKeys(false);msg('Side video removed.')};
+ $('#vtOff').onchange=()=>{const o=parseFloat($('#vtOff').value);if(!isFinite(o)||!VT.side)return;VT.offMan=o;vtSync(false);vtKeys(false);follow()};
+ const follow=()=>{if(!v2.duration||!VT.side||VT.side.off==null)return;const t=clamp(vtSideT(v.currentTime),0,v2.duration);if(Math.abs(v2.currentTime-t)>(v.paused?.02:.25))v2.currentTime=t};
+ v.addEventListener('timeupdate',follow);v.addEventListener('seeked',follow);v.addEventListener('play',()=>{follow();if(v2.duration&&VT.side&&VT.side.off!=null)v2.play().catch(()=>{})});v.addEventListener('pause',()=>{v2.pause();follow()});
+ v2.addEventListener('timeupdate',vtDraw2);v2.addEventListener('seeked',vtDraw2);addEventListener('resize',()=>{if(d.open&&v2.duration)fit2()});
  $('#vtTempo').value=S.tempo||120;
  $('#vtOne').onclick=()=>{VT.beats=null;VT.manualT=1;VT.t1=v.currentTime;$('#vtT1').textContent=v.currentTime.toFixed(2)+' s';$('#vtN').value='';if(VT.S.length)vtKeys();else msg('Count 1 is at '+v.currentTime.toFixed(2)+' s. Now press Track the video.')};
  $('#vtTempo').onchange=()=>{VT.beats=null;VT.manualT=1;$('#vtN').value='';if(VT.S.length)vtKeys()};$('#vtN').onchange=()=>{if(VT.S.length)vtKeys()};
@@ -10526,12 +10615,12 @@ function vtUI(){const d=$('#dVT');if(d.dataset.on)return;d.dataset.on=1;
  tov.onpointerdown=e=>{if(VT.marking)return vtMarkTap(e);if(!tov.classList.contains('tap')||!v.videoWidth)return;e.preventDefault();const r=tov.getBoundingClientRect(),px=(e.clientX-r.left)*tov.width/r.width,py=(e.clientY-r.top)*tov.height/r.height;
   const vw=v.videoWidth,vh=v.videoHeight,sc=Math.min(tov.width/vw,tov.height/vh),X=Math.round((px-(tov.width-vw*sc)/2)/sc),Y=Math.round((py-(tov.height-vh*sc)/2)/sc);if(X<2||Y<2||X>vw-3||Y>vh-3)return;
   const c=document.createElement('canvas');c.width=5;c.height=5;const cx=c.getContext('2d',{willReadFrequently:true});cx.drawImage(v,X-2,Y-2,5,5,0,0,5,5);const d=cx.getImageData(0,0,5,5).data;let R=0,G=0,B=0;for(let i=0;i<100;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2]}
-  VT.cols.push(vtHSV(R/25,G/25,B/25));if(VT.cols.length>6)VT.cols.shift();colS();msg(VT.S.length?'Colour added. Track the video again to use it.':'Colour added. Tap another part of the rifle, or go on to Track the video.')};
+  VT.cols.push(vtHSV(R/25,G/25,B/25));VT.reTrack=1;VT.side=null;if(VT.cols.length>6)VT.cols.shift();colS();msg(VT.S.length?'Colour added. Track the video again to use it.':'Colour added. Tap another part of the rifle, or go on to Track the video.')};
  // mark the rifle: the butt, then the muzzle, in the picture's working pixels
  const markS=()=>{const n=(VT.marks||[]).length;$('#vtMarkS').textContent=n?`${n} mark${n>1?'s':''}.`:'';$('#vtMarkClr').hidden=!n};
  const vpx=e=>{const r=tov.getBoundingClientRect(),px=(e.clientX-r.left)*tov.width/r.width,py=(e.clientY-r.top)*tov.height/r.height,vw=v.videoWidth,vh=v.videoHeight,sc=Math.min(tov.width/vw,tov.height/vh),X=(px-(tov.width-vw*sc)/2)/sc,Y=(py-(tov.height-vh*sc)/2)/sc,ws=Math.min(720,vw)/vw;return X<0||Y<0||X>vw||Y>vh?null:[X*ws,Y*ws]};
  const vtMarkTap=e=>{e.preventDefault();const q=vpx(e);if(!q)return;if(!VT.marking.A){VT.marking.A=q;vtDraw();msg('Now tap the muzzle end.');return}
-  const m={t:VT.marking.t,A:VT.marking.A,B:q};VT.marks=(VT.marks||[]).filter(x=>Math.abs(x.t-m.t)>.03).concat([m]).sort((a,b)=>a.t-b.t);VT.marking=null;tov.classList.remove('tap');$('#vtMark').classList.remove('on');markS();
+  const m={t:VT.marking.t,A:VT.marking.A,B:q};VT.marks=(VT.marks||[]).filter(x=>Math.abs(x.t-m.t)>.03).concat([m]).sort((a,b)=>a.t-b.t);VT.reTrack=1;VT.marking=null;tov.classList.remove('tap');$('#vtMark').classList.remove('on');markS();
   // straight away on this frame; the frames after it once it is tracked again
   if(VT.S.length){const x=VT.S.reduce((a,b)=>Math.abs(b.t-m.t)<Math.abs(a.t-m.t)?b:a);if(x.f){x.f.rcol={col:true,A:m.A,B:m.B,flip:null,eA:0,eB:0,fc:0,man:1,buttA:true,n:99,len:Math.hypot(m.B[0]-m.A[0],m.B[1]-m.A[1])};vtKeys(false)}msg('Marked. Mark any other frames where it is wrong, then press Track the video again to follow the rifle on from your marks.')}
   else msg('Marked. Mark more frames if you like, then press Track the video.');vtDraw()};
@@ -10540,20 +10629,24 @@ function vtUI(){const d=$('#dVT');if(d.dataset.on)return;d.dataset.on=1;
  $('#vtColClr').onclick=()=>{VT.cols=[];colS();msg('Back to looking for brown wood.')};
  $('#vtSnd').onclick=async()=>{if(!VT.file)return;msg('Listening for the counts…');try{const b=await vtBeats(VT.file);if(!b){msg('No steady beat in the sound. Set count 1 and the tempo yourself.');return}
    VT.beats=null;$('#vtTempo').value=b.tempo;VT.t1=b.first;$('#vtT1').textContent=b.first.toFixed(2)+' s';$('#vtN').value='';v.currentTime=b.first;if(VT.S.length)vtKeys(false);msg(`From the sound: ${b.tempo} counts a minute, starting at ${b.first.toFixed(2)} s. Check it by playing the video`+(VT.S.length?'.':', then press Track the video.'))}catch(e){msg('This video\u2019s sound could not be read here. Set count 1 and the tempo yourself.')}};
- $('#vtGo').onclick=()=>vtTrack().catch(e=>{console.error(e);VT.busy=false;$('#vtGo').disabled=false;msg(e&&e.netWhy?e.netWhy:'The tracker could not start: '+(e&&e.message||e)+'. It loads from the app\u2019s website, so it needs an internet connection the first time.')});
+ $('#vtGo').onclick=()=>(async()=>{let did=false;if($('#vtVid2').duration&&!VT.side){await vtTrack(true);did=true;if(VT.side&&!VT.side.found)msg('He could not be found in the side video. The front video is tracked on its own.')}
+  if(did&&VT.S.length&&!VT.reTrack){vtSync(true);vtKeys(true);return}VT.reTrack=0;await vtTrack();vtSync(true);vtKeys(true)})().catch(e=>{console.error(e);VT.busy=false;$('#vtGo').disabled=false;msg(e&&e.netWhy?e.netWhy:'The tracker could not start: '+(e&&e.message||e)+'. It loads from the app\u2019s website, so it needs an internet connection the first time.')});
  $('#vtMake').onclick=vtMake;
  v.addEventListener('timeupdate',vtDraw);v.addEventListener('seeked',vtDraw);addEventListener('resize',()=>{if(d.open)fit()});d.addEventListener('close',()=>v.pause());
  $('#vtCells').addEventListener('click',e=>{const c=e.target.closest('[data-t]');if(c)v.currentTime=+c.dataset.t})}
 function vtOpen(){vtUI();$('#dVT').showModal()}
-async function vtTrack(){if(VT.busy)return;const v=$('#vtVid'),msg=t=>{$('#vtMsg').textContent=t};if(!v.duration){msg('Choose a video first.');return}
+const VTKEEP=['S','meta','bg','bgK','bgS','bgW','bgErr','bgUnk','rlen','dt','prevR','rc','curT'];
+async function vtTrack(side){if(VT.busy)return;const v=$(side?'#vtVid2':'#vtVid'),msg0=t=>{$('#vtMsg').textContent=t},msg=side?t=>msg0('Side video: '+t.charAt(0).toLowerCase()+t.slice(1)):msg0;if(!v.duration){msg('Choose a video first.');return}
+ let keep=null;if(side){keep={};for(const k of VTKEEP)keep[k]=VT[k];VT.sideRun=1}
+ const marks0=VT.marks;if(side)VT.marks=[];
  VT.away=$('#vtFace').value==='1';VT.busy=true;$('#vtGo').disabled=true;v.pause();
  try{const pl=await vtLoad(msg);
  const W=Math.min(720,v.videoWidth),H=Math.round(W*v.videoHeight/v.videoWidth),cv=document.createElement('canvas');cv.width=W;cv.height=H;
  // the room: what each spot looks like most of the time (the middle of 31 frames from across the video)
  // He is left out of each of those frames (his body, and around his hands as far as a rifle reaches), so a spot where
  // he usually stands is not taken for the room; a spot he always covers is not learned at all.
- msg('Learning the room…');const K=31,fr=[],mk=[],mk2=[],BS=8,BW=Math.ceil(W/BS),BH=Math.ceil(H/BS);let ts=0;
- for(let k=0;k<K;k++){const t=v.duration*(k+.5)/K;await vtSeek(v,t);fr.push(Uint8Array.from(vtGrey(v,cv)));ts=Math.max(ts+1,Math.round(t*1000));let res=null;try{res=pl.detectForVideo(cv,ts)}catch(e){}const pmR=vtPerson(res,W,H);vtFreeMasks(res);
+ msg('Learning the room…');const K=31,fr=[],mk=[],mk2=[],BS=8,BW=Math.ceil(W/BS),BH=Math.ceil(H/BS);const tb=VT.tsEnd?VT.tsEnd+1000:0;let ts=tb;   // the tracker's clock only goes forward, run after run
+ for(let k=0;k<K;k++){const t=v.duration*(k+.5)/K;await vtSeek(v,t);fr.push(Uint8Array.from(vtGrey(v,cv)));ts=Math.max(ts+1,tb+Math.round(t*1000));let res=null;try{res=pl.detectForVideo(cv,ts)}catch(e){}const pmR=vtPerson(res,W,H);vtFreeMasks(res);
   const m=new Uint8Array(BW*BH),m2=new Uint8Array(BW*BH).fill(1),lm=res&&res.landmarks&&res.landmarks[0];
   if(lm){const P=lm.map(q=>[q.x*W,q.y*H]),gp=Math.max(...[27,28,29,30,31,32].map(i=>P[i][1])),shPx=Math.max(20,gp-(P[11][1]+P[12][1])/2),lw=.2*shPx,rr=RL*shPx/1.82;
    const sg=[...VTLIMB,[11,12],[23,24],[11,24],[12,23],[0,11],[0,12],[27,31],[28,32]].map(([a,b])=>[P[a],P[b]]);
@@ -10585,7 +10678,7 @@ async function vtTrack(){if(VT.busy)return;const v=$('#vtVid'),msg=t=>{$('#vtMsg
  // the whole video, about 15 frames a second (fewer for a long one)
  const dt=Math.max(1/30,v.duration/1500);VT.S=[];VT.meta={W,H};
  // its own clock, after the room's frames: the tracker smooths by time, so it must see the real spacing between frames
- VT.prevR=null;VT.rc={rh:new Float32Array(288),bh:new Float32Array(288),rt:0,bt:0,n:0};let trk=null,dis=0;const t0ms=ts+2000;for(let t=0;t<=v.duration-.02;t+=dt){await vtSeek(v,t);VT.curT=t;const g=vtGrey(v,cv);ts=Math.max(ts+1,t0ms+Math.round(t*1000));let res;try{res=pl.detectForVideo(cv,ts)}catch(e){res=null}g.pm=vtPerson(res,W,H);vtFreeMasks(res);
+ VT.prevR=null;VT.rc={rh:new Float32Array(288),bh:new Float32Array(288),rt:0,bt:0,n:0};let trk=null,dis=0;const t0ms=ts+2000;VT.tsEnd=ts;for(let t=0;t<=v.duration-.02;t+=dt){await vtSeek(v,t);VT.curT=t;const g=vtGrey(v,cv);ts=Math.max(ts+1,t0ms+Math.round(t*1000));let res;try{res=pl.detectForVideo(cv,ts)}catch(e){res=null}g.pm=vtPerson(res,W,H);vtFreeMasks(res);
   const f=res?vtFrame(res,g,W,H):null;
   if(f)f.rdet=f.rcol;
   {const Pyr=vtPyr(g,W,H),fo=vtFollow(trk,Pyr,W,H),mark=(VT.marks||[]).find(m=>Math.abs(m.t-t)<=dt*.6);let use=null,how='';
@@ -10617,21 +10710,51 @@ async function vtTrack(){if(VT.busy)return;const v=$('#vtVid'),msg=t=>{$('#vtMsg
     if(use&&!use.man)use.wood=vtWoodEnds(g,W,H,use);
     f.rcol=use;if(use){use.len=Math.hypot(use.B[0]-use.A[0],use.B[1]-use.A[1]);use.th=(Math.atan2(use.B[1]-use.A[1],use.B[0]-use.A[0])+Math.PI)%Math.PI}VT.prevR=use}
    if(f&&f.rcol){const pts=how==='followed'&&fo.pts.length>=8?fo.pts:vtSeed(g,W,H,f.rcol.A,f.rcol.B,f.P,f.shPx);trk=pts.length>=4?{pyr:Pyr,pts,A:f.rcol.A,B:f.rcol.B}:null}else trk=null}
-  VT.S.push({t,f});vtDraw();msg(`Tracking: ${Math.round(t/v.duration*100)}%`);await new Promise(r=>setTimeout(r,0))}
+  VT.tsEnd=ts;VT.S.push({t,f});vtDraw();msg(`Tracking: ${Math.round(t/v.duration*100)}%`);await new Promise(r=>setTimeout(r,0))}
  VT.dt=dt;
  // how long this rifle looks next to him: the longest it shows (a high share of the frames, so a stray long line does
  // not count), as a share of his height from feet to shoulders. Rifles and drillers differ, so it is measured, not assumed
  {const sp=VT.S.filter(x=>x.f&&x.f.rcol&&x.f.rcol.TA&&!x.f.rcol.trk).map(x=>{const r=x.f.rcol;return Math.hypot(r.TB[0]-r.TA[0],r.TB[1]-r.TA[1])/x.f.shPx}).sort((a,b)=>a-b);
   VT.rlen=sp.length>=20?clamp(sp[Math.floor(sp.length*.7)],.45,1.1):null}
- if(VT.pick!==false)vtPick();vtSmooth();vtOrient();
+ VT.kind=$('#vtKind').value;if(VT.pick!==false)vtPick();vtSmooth();vtOrient();
  // his size: the steadiest shoulder height while he stands
  const hs=VT.S.filter(x=>x.f).map(x=>x.f.shH).sort((a,b)=>a-b);VT.meta.s=hs.length?1.82/hs[hs.length>>1]:1;
- }finally{VT.busy=false;$('#vtGo').disabled=false}
+ if(side){const st=vtStep();VT.side={S:VT.S,dt:VT.dt,dur:v.duration,W:VT.meta.W,beats:st,off:null,map:null,seen:VT.S.filter(x=>x.f&&x.f.rcol).length/Math.max(1,VT.S.filter(x=>x.f).length),found:VT.S.some(x=>x.f)}}
+ }finally{if(side){for(const k of VTKEEP)VT[k]=keep[k];VT.marks=marks0;VT.sideRun=0}VT.busy=false;$('#vtGo').disabled=false}
+ if(side)return;
  if(!VT.S.some(x=>x.f)){msg('He could not be found in the video. Film the whole Marine, from the front, in good light.');return}
  if(!VT.manualT){const st=vtStep();if(st){VT.beats=st;$('#vtTempo').value=st.tempo;VT.t1=st.first;$('#vtT1').textContent=st.first.toFixed(2)+' s (his feet)'}
   else if(VT.t1==null){VT.beats=null;const b=vtFeet();if(b){$('#vtTempo').value=b.tempo;VT.t1=b.first;$('#vtT1').textContent=b.first.toFixed(2)+' s'}else VT.t1=0}}
  vtKeys(true)}
 // the half-count keys from the tracked frames, for the tempo, count 1 and counts as they are set now
+// the side video's frames, his skeleton and the rifle it found, in green
+function vtDraw2(SS){const ov=$('#vtOv2'),v=$('#vtVid2');if(!ov||!ov.width||!v.videoWidth)return;const x=ov.getContext('2d');x.clearRect(0,0,ov.width,ov.height);
+ const S2=SS||(VT.side&&VT.side.S);if(!S2||!S2.length)return;let best=null;for(const s of S2)if(s.f&&(!best||Math.abs(s.t-v.currentTime)<Math.abs(best.t-v.currentTime)))best=s;if(!best||Math.abs(best.t-v.currentTime)>.2)return;
+ const vw=v.videoWidth,vh=v.videoHeight,sc=Math.min(ov.width/vw,ov.height/vh),ox=(ov.width-vw*sc)/2,oy=(ov.height-vh*sc)/2,k=vw/Math.min(720,vw)*sc,P=best.f.P.map(p=>[ox+p[0]*k,oy+p[1]*k]),lw=Math.max(1.5,ov.width/320);
+ x.lineCap='round';x.strokeStyle='rgba(120,200,255,.9)';x.lineWidth=lw;for(const[a,b]of VTBONES){x.beginPath();x.moveTo(...P[a]);x.lineTo(...P[b]);x.stroke()}
+ const rc=best.f.rcol;if(rc){const A=rc.buttA===false?rc.B:rc.A;x.strokeStyle='rgba(60,230,120,.95)';x.lineWidth=lw*1.6;x.beginPath();x.moveTo(ox+rc.A[0]*k,oy+rc.A[1]*k);x.lineTo(ox+rc.B[0]*k,oy+rc.B[1]*k);x.stroke();x.fillStyle='#3ce678';x.beginPath();x.arc(ox+A[0]*k,oy+A[1]*k,lw*2.4,0,7);x.fill()}}
+// the two videos lined up in time. Heights look the same from the front and from the side, so his hands and knees,
+// how high each is over his feet as a share of his height, rise and fall together in both: the time shift where the
+// two agree best. Then count by count (his footsteps in each), so a second take at a slightly different pace still fits
+function vtSig(S2,dur){const N=Math.max(2,Math.floor(dur*30)),ch=[[],[],[]];let j=0;const F=S2.filter(x=>x.f);
+ for(let i=0;i<N;i++){const t=i/30;while(j<F.length-1&&Math.abs(F[j+1].t-t)<=Math.abs(F[j].t-t))j++;const q=F[j];if(!q||Math.abs(q.t-t)>.1){ch.forEach(c=>c.push(NaN));continue}
+  const P=q.f.P,g=Math.max(...[27,28,29,30,31,32].map(k=>P[k][1])),h=Math.max(20,q.f.shPx);
+  ch[0].push((2*g-P[15][1]-P[16][1])/h);ch[1].push((2*g-P[25][1]-P[26][1])/h);ch[2].push(Math.abs(P[15][1]-P[16][1])/h)}
+ // the slow part taken off (a camera a little higher or lower), then each to the same spread
+ return ch.map(c=>{const o=c.map((v,i)=>{if(v!==v)return NaN;let s=0,n=0;for(let k=Math.max(0,i-30);k<=Math.min(c.length-1,i+30);k++)if(c[k]===c[k]){s+=c[k];n++}return v-s/n});
+  const ok=o.filter(v=>v===v),m=ok.reduce((a,b)=>a+b,0)/Math.max(1,ok.length),sd=Math.sqrt(ok.reduce((a,b)=>a+(b-m)*(b-m),0)/Math.max(1,ok.length))||1;return o.map(v=>(v-m)/sd)})}
+function vtSync(auto){const sd=VT.side;if(!sd||!sd.found||!VT.S.length)return;const v=$('#vtVid');
+ if(VT.offMan==null){const A=vtSig(VT.S,v.duration),B=vtSig(sd.S,sd.dur),na=A[0].length,nb=B[0].length,minO=Math.max(60,Math.floor(.35*Math.min(na,nb)));let best=null;
+  for(let L=-(na-minO);L<=nb-minO;L++){let s=0,n=0;for(let i=Math.max(0,-L);i<na&&i+L<nb;i++)for(let c=0;c<3;c++){const a=A[c][i],b=B[c][i+L];if(a===a&&b===b){s+=a*b;n++}}if(n<minO)continue;const r=s/n;if(!best||r>best.r)best={r,L}}
+  sd.off=best?best.L/30:0;sd.r=best?best.r:0}else{sd.off=VT.offMan;sd.r=null}
+ // count by count: each half count of the front matched to the side's nearest one
+ sd.map=null;const fb=VT.beats&&VT.beats.H?VT.beats:vtStep(),sb=sd.beats;
+ if(fb&&sb&&sb.H&&fb.H){const pr=[];let last=-1e9;for(const tf of fb.H){const want=tf+sd.off;let bj=null;for(const ts of sb.H)if(!bj||Math.abs(ts-want)<Math.abs(bj-want))bj=ts;if(bj!=null&&Math.abs(bj-want)<fb.per*.3&&bj>last){pr.push([tf,bj]);last=bj}}if(pr.length>=4)sd.map=pr}
+ $('#vtOff').value=sd.off.toFixed(2);
+ $('#vtSideS').textContent=`Side video: the rifle found in ${Math.round(sd.seen*100)}% of its frames. `+(sd.r!=null?(sd.r>.35?'Lined up by his hands and feet.':'The two videos did not line up clearly by his movement: play them and set the time shift yourself so he moves together in both.'):'Time shift set by you.')+(sd.map?' Matched count by count.':'')}
+function vtSideT(t){const sd=VT.side;if(!sd||sd.off==null)return null;const M=sd.map;if(!M)return t+sd.off;
+ if(t<=M[0][0])return t+M[0][1]-M[0][0];if(t>=M[M.length-1][0])return t+M[M.length-1][1]-M[M.length-1][0];
+ let i=0;while(M[i+1][0]<t)i++;const[a0,b0]=M[i],[a1,b1]=M[i+1];return b0+(t-a0)*(b1-b0)/(a1-a0)}
 function vtKeys(say){const v=$('#vtVid'),msg=t=>{$('#vtMsg').textContent=t};if(!VT.S.length||!VT.meta||!VT.meta.s)return;
  const tempo=clamp(+$('#vtTempo').value||120,30,240),per=60/tempo,t1=VT.t1||0;
  // never past the end of the video
@@ -10639,6 +10762,8 @@ function vtKeys(say){const v=$('#vtVid'),msg=t=>{$('#vtMsg').textContent=t};if(!
  let HT=null;if(VT.beats&&VT.beats.H){HT=VT.beats.H.slice();const hp=VT.beats.per/2;while(HT[HT.length-1]+hp<=v.duration-.02)HT.push(HT[HT.length-1]+hp)}
  const fit=HT?Math.max(1,Math.floor((HT.length-1)/2)):Math.max(1,Math.floor((v.duration-t1)/per+1e-6));let N=Math.max(1,Math.min(96,+$('#vtN').value||fit));if(N>fit)N=fit;$('#vtN').value=N;
  Object.assign(VT.meta,{tempo,per,N});const s=VT.meta.s,dt=VT.dt||1/15;
+ {const sd=VT.side,S2=sd&&sd.off!=null?sd.S.filter(x=>x.f):null;let j=0;for(const x of VT.S){if(!x.f)continue;x.f.sd=null;if(!S2||!S2.length)continue;const ts=vtSideT(x.t);
+   while(j<S2.length-1&&Math.abs(S2[j+1].t-ts)<=Math.abs(S2[j].t-ts))j++;while(j>0&&Math.abs(S2[j-1].t-ts)<Math.abs(S2[j].t-ts))j--;if(Math.abs(S2[j].t-ts)<=Math.max(.05,sd.dt*1.6))x.f.sd=S2[j].f}}
  const SF=VT.S.filter(x=>x.f),seenRate=SF.length?SF.filter(x=>x.f.rcol).length/SF.length:0;
  const keys=[];let prev=null;for(let h=0;h<=N*2;h++){const tt=HT?HT[h]:t1+h*per/2;if(tt==null||tt>v.duration)break;const near=VT.S.filter(x=>x.f&&Math.abs(x.t-tt)<=Math.max(dt*1.6,per*.12));
   let k=null;let cand=near.map(x=>{const c=vtKey(x.f,s,prev);return c&&{...c,dtt:Math.abs(x.t-tt)}}).filter(Boolean);
@@ -10686,7 +10811,7 @@ function vtStep(){const S=VT.S.filter(x=>x.f);if(S.length<20)return null;const T
  return{H:H.map(e=>e.t),per,tempo:Math.round(60/per),first:+H[0].t.toFixed(2),n:Math.ceil(H.length/2)}}
 const VTN={att:'Att',port:'Port',rs:'R sh',ls:'L sh',pres:'Pres',prest:'At ease',insp:'Insp',trail:'Trail'};
 function vtCells(){const c=$('#vtCells');c.innerHTML=(VT.keys||[]).map(x=>`<button data-t="${x.t.toFixed(3)}" class="${x.k?x.k.std?'std':'own':'none'}"><b>${x.h%2?'&':x.h/2+1}</b><small>${x.k?x.k.std?VTN[x.k.std]:'Own':'—'}</small></button>`).join('')}
-function vtMake(){if(!VT.keys)return;const ks=VT.keys.filter(x=>x.k).map(x=>{const k=JSON.parse(JSON.stringify(x.k));delete k.std;delete k.e;delete k.near;delete k.vb;delete k.vm;delete k.seen;k.sp=k.sp||{ax:'side',n:0};k.t=x.h/2;
+function vtMake(){if(!VT.keys)return;const ks=VT.keys.filter(x=>x.k).map(x=>{const k=JSON.parse(JSON.stringify(x.k));delete k.std;delete k.e;delete k.near;delete k.vb;delete k.vm;delete k.seen;delete k.side;k.sp=k.sp||{ax:'side',n:0};k.t=x.h/2;
   for(const h of['rh','lh'])if(k[h].p)k[h].p=k[h].p.map(v=>+v.toFixed(3));k.b=k.b.map(v=>+v.toFixed(3));k.m=k.m.map(v=>+v.toFixed(3));return k});
  // a run of the same position keeps only its first and last key, so the holds stay where he held
  const same=(a,b)=>JSON.stringify([a.b,a.m,a.rh,a.lh])===JSON.stringify([b.b,b.m,b.rh,b.lh]);const out=[];
@@ -10694,7 +10819,7 @@ function vtMake(){if(!VT.keys)return;const ks=VT.keys.filter(x=>x.k).map(x=>{con
  if(!out.length)return;const t0=out[0].t;for(const k of out)k.t=+(k.t-t0).toFixed(2);
  pushUndo();const m={id:'mv'+Date.now().toString(36),n:($('#vtName').value||'From a video').slice(0,60),s:'',keys:out,lg:{'0.5':'Lu'},vid:1};S.moves.push(m);saveNow&&saveNow();
  $('#dVT').close();if(!$('#dMove').open)$('#bMoves').click();mbStop();mb.id=m.id;mb.time=0;mb.undo=[];mbAll();toast('Movement made from the video. Check each count and drag anything that needs it.')}
-function vtDraw(){const ov=$('#vtOv'),v=$('#vtVid');if(!ov||!ov.width)return;const x=ov.getContext('2d');x.clearRect(0,0,ov.width,ov.height);
+function vtDraw(){if(VT.sideRun)return vtDraw2(VT.S);const ov=$('#vtOv'),v=$('#vtVid');if(!ov||!ov.width)return;const x=ov.getContext('2d');x.clearRect(0,0,ov.width,ov.height);
  // his marks, in white: the one on this frame, and the first tap of one being made
  if(v.videoWidth){const vw=v.videoWidth,vh=v.videoHeight,sc=Math.min(ov.width/vw,ov.height/vh),ox=(ov.width-vw*sc)/2,oy=(ov.height-vh*sc)/2,k=vw/Math.min(720,vw)*sc,P=q=>[ox+q[0]*k,oy+q[1]*k],lw=Math.max(2,ov.width/320);
   x.fillStyle=x.strokeStyle='#fff';x.lineWidth=lw;const dot=q=>{const p=P(q);x.beginPath();x.arc(p[0],p[1],lw*2.4,0,7);x.fill()};
@@ -10938,6 +11063,79 @@ const ro=new ResizeObserver(resize);ro.observe($('#stage'));
 renderAll();setTool('select');setViewUI();
 if(startMsg)setTimeout(()=>toast(startMsg),400);
 if(!UI2.mode){$('#dMode').showModal()}else if(PH)buildParade(d=>useShow(d));
+// ===================== touch, windows, commands and other finishing touches =====================
+(()=>{
+const coarse=matchMedia('(pointer:coarse)').matches,mac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent),MOD=mac?'\u2318':'Ctrl+';
+// ---- a pinch or a double tap zooms the view or the video, never the whole page (Safari ignores maximum-scale) ----
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+// the video box takes the video's own shape, so a phone video fills it instead of sitting small in a wide box
+for(const id of['vtVid','vtVid2'])$('#'+id).addEventListener('loadedmetadata',e=>{const v=e.target;if(v.videoWidth&&id==='vtVid')v.parentElement.style.aspectRatio=v.videoWidth+'/'+v.videoHeight});
+// ---- the back gesture (and the back button) closes the window that is open, not the app ----
+let backPending=false,needPush=false;const sm=HTMLDialogElement.prototype.showModal;
+HTMLDialogElement.prototype.showModal=function(){const r=sm.call(this);if(this.id!=='dMode'){if(backPending)needPush=true;else history.pushState({bddDlg:this.id},'')}return r};
+addEventListener('popstate',()=>{if(backPending){backPending=false;if(needPush){needPush=false;const d=[...document.querySelectorAll('dialog[open]')].pop();if(d)history.pushState({bddDlg:d.id},'')}return}
+ const d=[...document.querySelectorAll('dialog[open]')].pop();if(d&&d.id!=='dMode'){d.dataset.byBack=1;d.close()}});
+document.addEventListener('close',e=>{const d=e.target;if(!(d instanceof HTMLDialogElement)||d.id==='dMode')return;if(d.dataset.byBack){delete d.dataset.byBack;return}if(history.state&&history.state.bddDlg){backPending=true;history.back()}},true);
+// ---- pull a window down to close it, on a phone ----
+if(coarse)for(const d of document.querySelectorAll('dialog')){if(d.id==='dMode')continue;let y0=null,dy=0,t0=0,id=null;
+ const hd=()=>d.querySelector('.dh')||d;
+ d.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const h=hd();const inHd=h!==d&&h.contains(e.target),db=d.querySelector('.db'),atTop=!db||db.scrollTop<=0;
+  if(!inHd&&!(atTop&&e.clientY-d.getBoundingClientRect().top<90))return;if(e.target.closest('button,input,select,textarea,a,video,canvas'))return;y0=e.clientY;dy=0;t0=performance.now();id=e.pointerId});
+ d.addEventListener('pointermove',e=>{if(y0==null||e.pointerId!==id)return;dy=Math.max(0,e.clientY-y0);if(dy>4){d.classList.add('drag');d.style.transform=`translateY(${dy}px)`;d.style.opacity=String(Math.max(.4,1-dy/600))}});
+ const end=e=>{if(y0==null||(e&&e.pointerId!==id))return;const v=dy/Math.max(1,performance.now()-t0);d.classList.remove('drag');d.style.transform='';d.style.opacity='';if(dy>110||(dy>40&&v>.6)){const btn=d.querySelector('[data-close]');if(btn)btn.click();else d.close()}y0=null;dy=0};
+ d.addEventListener('pointerup',end);d.addEventListener('pointercancel',end)}
+// ---- an undo toast instead of asking first: a deleted thing comes straight back ----
+const tEl=$('#toast');let tT=null;window.toastUndo=(m,fn)=>{tEl.textContent='';tEl.append(m);const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{tEl.classList.remove('show','act');(fn||undo)()};tEl.append(b);tEl.classList.add('show','act');clearTimeout(tT);clearTimeout(tt);tT=setTimeout(()=>tEl.classList.remove('show','act'),5000)};
+// ---- a double tap never does a thing twice (makes two movements, adds two sets, saves two files) ----
+const ONCE='#vtMake,#vtGo,#bAdd,#bDel,#mnGo,#bApp,#mbSave,[data-once]';const lastC=new WeakMap();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest(ONCE);if(!b)return;const n=performance.now(),l=lastC.get(b)||0;if(n-l<600){e.stopImmediatePropagation();e.preventDefault();return}lastC.set(b,n)},true);
+// ---- the view changes by a short cross-fade (a view transition), when the browser has them ----
+if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const sv=window.setView;let ready=false;setTimeout(()=>ready=true,1500);
+ window.setView=setView=function(m){if(!ready||m===view.mode)return sv.apply(this,arguments);const a=arguments;document.startViewTransition(()=>sv.apply(this,a))}}
+// ---- skeletons: the parade's outline while it is built ----
+{const bz=$('#busy div');if(bz&&!bz.querySelector('.skg')){const g=document.createElement('div');g.className='skg';g.setAttribute('aria-hidden','true');for(let i=0;i<24;i++){const s=document.createElement('span');s.className='skel';s.style.animationDelay=(i%8)*40+'ms';g.append(s)}bz.prepend(g);
+ const l1=document.createElement('i');l1.className='skel skl';const l2=document.createElement('i');l2.className='skel skl s';bz.append(l1,l2);l1.style.display=l2.style.display='block'}}
+// the video's half counts as grey blocks while it is tracked
+{const go=$('#vtGo'),cells=$('#vtCells');go.addEventListener('click',()=>{if(cells.children.length)return;cells.classList.add('skeleton');cells.innerHTML=Array.from({length:16},(_,i)=>`<i class="skel" style="animation-delay:${i*50}ms"></i>`).join('')},true);
+ new MutationObserver(()=>{if(cells.querySelector('button'))cells.classList.remove('skeleton')}).observe(cells,{childList:true})}
+// ---- the tracker is fetched as soon as the video window opens, so it is ready by the time a video is chosen ----
+{const vo=window.vtOpen;window.vtOpen=vtOpen=function(){vo.apply(this,arguments);if(!VT.pl&&!VT.pre){VT.pre=1;(window.requestIdleCallback||setTimeout)(()=>vtLoad(()=>{}).catch(()=>{VT.pre=0}))}}}
+// ---- shortcut hints on the buttons themselves ----
+const hint=(sel,k)=>{const b=$(sel);if(b&&b.title&&!/\(.+\)$/.test(b.title))b.title+=` (${k})`;else if(b&&!b.title)b.title=b.textContent.trim()+` (${k})`};
+hint('#vTop','1');hint('#vStand','2');hint('#vFree','3');hint('#tClean','H');
+for(const b of document.querySelectorAll('[title]'))if(/\(Ctrl\+/.test(b.title)&&mac)b.title=b.title.replace(/Ctrl\+/g,'\u2318');
+// ---- the command menu: every action by name, from the keyboard (\u2318K or Ctrl+K) ----
+const dc=document.createElement('dialog');dc.id='dCmd';dc.className='cmdk';dc.setAttribute('aria-label','Command menu');
+dc.innerHTML=`<input id="cmdQ" type="text" placeholder="Type a command\u2026" autocomplete="off" spellcheck="false" role="combobox" aria-controls="cmdL" aria-expanded="true"><ul id="cmdL" role="listbox"></ul><div id="cmdF"><span><kbd>\u2191</kbd><kbd>\u2193</kbd> move</span><span><kbd>Enter</kbd> run</span><span><kbd>Esc</kbd> close</span></div>`;document.body.append(dc);
+const cmds=()=>{const o=[],add=(n,k,fn,g)=>o.push({n,k,fn,g});
+ add('Undo',MOD+'Z',()=>undo(),'Edit');add('Redo',mac?'\u21e7\u2318Z':'Ctrl+Y',()=>redo(),'Edit');add('Select everyone',MOD+'A',()=>{sel=new Set(S.perf.map(p=>p.id));panel();draw()},'Edit');
+ add('Play or pause','Space',()=>play(),'Play');add('Previous set','[',()=>goSet(cur-1),'Play');add('Next set',']',()=>goSet(cur+1),'Play');
+ add('Top view','1',()=>setView('top'),'View');add('Stand view','2',()=>setView('stand'),'View');add('Free cam','3',()=>setView('free'),'View');add('Clean view (hide the controls)','H',()=>setClean(!clean),'View');
+ for(const n in TOOLS){const T=TOOLS[n];if(T.sdp&&S&&S.mode!=='sdp')continue;add('Tool: '+(T.short||n)+' \u2014 '+T.n.split(':')[0],T.key?T.key.toUpperCase():'',()=>setTool(n),'Tools')}
+ const seen=new Set(o.map(c=>c.n.toLowerCase()));
+ for(const b of document.querySelectorAll('#app button[id], body > header button[id], button[id]')){if(b.closest('dialog')||b.disabled)continue;const vis=b.offsetParent!==null||b.closest('#panel');if(!vis)continue;
+  let n=(b.getAttribute('aria-label')||b.title||b.textContent||'').replace(/\s*\([^)]*\)\s*$/,'').replace(/\s+/g,' ').trim();if(!n||n.length<2||seen.has(n.toLowerCase()))continue;seen.add(n.toLowerCase());const k=(b.title.match(/\(([^)]{1,9})\)$/)||[])[1]||'';add(n.length>70?n.slice(0,68)+'\u2026':n,k,()=>b.click(),'Buttons')}
+ add('Rifle movement from a video','',()=>{$('#bMoves').click();setTimeout(()=>$('#mVid').click(),60)},'Open');
+ return o};
+let list=[],on=0;const L=$('#cmdL'),Q=$('#cmdQ');
+const render=()=>{const q=Q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);list=cmds().filter(c=>{const h=(c.n+' '+c.g).toLowerCase();return q.every(w=>h.includes(w))}).slice(0,60);on=Math.min(on,Math.max(0,list.length-1));
+ L.innerHTML=list.length?list.map((c,i)=>`<li role="option" data-i="${i}" class="${i===on?'on':''}" aria-selected="${i===on}">${c.n.replace(/[&<]/g,s=>s==='&'?'&amp;':'&lt;')}<small>${c.k?`<kbd>${c.k}</kbd>`:c.g}</small></li>`).join(''):'<li aria-disabled="true">Nothing matches</li>';
+ const el=L.querySelector('.on');if(el)el.scrollIntoView({block:'nearest'})};
+const run=i=>{const c=list[i];if(!c)return;dc.close();setTimeout(()=>{try{c.fn()}catch(e){console.error(e)}},30)};
+Q.addEventListener('input',()=>{on=0;render()});
+Q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();on=Math.min(list.length-1,on+1);render()}else if(e.key==='ArrowUp'){e.preventDefault();on=Math.max(0,on-1);render()}else if(e.key==='Enter'){e.preventDefault();run(on)}e.stopPropagation()});
+L.addEventListener('click',e=>{const li=e.target.closest('[data-i]');if(li)run(+li.dataset.i)});
+L.addEventListener('pointermove',e=>{const li=e.target.closest('[data-i]');if(li&&+li.dataset.i!==on){on=+li.dataset.i;L.querySelectorAll('li').forEach((x,i)=>{x.classList.toggle('on',i===on);x.setAttribute('aria-selected',i===on)})}});
+dc.addEventListener('click',e=>{if(e.target===dc)dc.close()});
+window.cmdOpen=()=>{if(dc.open)return;const o=[...document.querySelectorAll('dialog[open]')];if(o.some(d=>d.id==='dMode'))return;Q.value='';on=0;render();dc.showModal();Q.focus()};
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.altKey&&e.key.toLowerCase()==='k'){e.preventDefault();e.stopPropagation();dc.open?dc.close():cmdOpen()}},true);
+// on a phone, there is no keyboard: a long press on the help button opens it
+{const h=$('#bHelp');if(h){h.title+=` \u2014 ${MOD}K for every command`;let lp=null;h.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;lp=setTimeout(()=>{lp='done';cmdOpen()},550)});h.addEventListener('pointerup',()=>{if(lp!=='done')clearTimeout(lp)});h.addEventListener('click',e=>{if(lp==='done'){lp=null;e.stopImmediatePropagation();e.preventDefault()}},true)}}
+// ---- a newer version of the app, fetched in the background while the saved one runs ----
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='bdd-updated'){tEl.textContent='';tEl.append('A newer version is ready.');const b=document.createElement('button');b.textContent='Reload';b.onclick=()=>location.reload();tEl.append(b);tEl.classList.add('show','act');clearTimeout(tT);tT=setTimeout(()=>tEl.classList.remove('show','act'),12000)}});
+})();
+
 }
 </script>
 <!-- lidar point-cloud reader: laz-perf 0.0.7 (Apache-2.0, Hobu Inc.), used only when a map is built from the national lidar survey -->
