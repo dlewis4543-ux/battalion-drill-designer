@@ -4875,7 +4875,7 @@ figcaption{font-size:13px;color:var(--mute);padding:6px 10px;border-top:1px soli
         <div class="row vtrow"><button id="vtMake" disabled>Make the movement</button></div>
       </div>
       <p id="vtMsg" role="status" class="vtmsg"></p>
-      <p class="mute vttip">The rifle is found by its colour (brown wood, or what you tapped) and drawn on the video in green; the gold line is the position each half count gets. Each half count snaps to a standard position (attention, port, right or left shoulder, present, ceremonial at ease, inspection, trail) when he is close to one; otherwise the rifle is placed where the picture shows it (marked Own). A count it cannot see is left out, and the builder moves the rifle smoothly between the counts either side. Spins and tosses are not tracked yet, and a still camera works best: the app learns the room so it can tell the rifle from it. The new movement opens in the builder to check and adjust. Tracking by Google MediaPipe, loaded from the app’s website the first time.</p>
+      <p class="mute vttip">The rifle is found by its colour (brown wood, or what you tapped) and by what moves that is neither him nor the room, and drawn on the video in green; it is followed from frame to frame. A camera held low or high is allowed for: from below, a rifle held out in front looks higher than it is, and the app puts it back where it really is. the gold line is the position each half count gets. Each half count snaps to a standard position (attention, port, right or left shoulder, present, ceremonial at ease, inspection, trail) when he is close to one; otherwise the rifle is placed where the picture shows it (marked Own). A count it cannot see is left out, and the builder moves the rifle smoothly between the counts either side. Spins and tosses are not tracked yet, and a still camera works best: the app learns the room so it can tell the rifle from it. The new movement opens in the builder to check and adjust. Tracking by Google MediaPipe, loaded from the app’s website the first time.</p>
     </div>
   </div>
 </dialog>
@@ -10165,14 +10165,14 @@ function mbOpen(make){exitTime();mbSnap=JSON.stringify(S);mb.undo=[];mb.time=0;i
    the long straight object through his right hand: the line with a pair of parallel edges, a rifle's width apart, along it.
    Its known length gives how far it tilts toward or away from the camera. At each half count the rifle and hands go into the
    builder's terms (butt, bayonet tip, hands on or off the rifle), snapped to a standard position when they are close to one. */
-const VT={cols:[],colMin:40,woodF:.55,snapC:.45,wR:.02,sc0:700,sc1:1000,clashA:30,clashT:.45,clashC:.5,bg:null,bgW:0,bgT:16,snap:.55,ownC:.5,snap2:1.05,margin:.1,wz:.15,wImg:.8,prior:{trail:.12,insp:.05,prest:.15},dbg:null,pl:null,busy:false,file:null,url:null,S:[],keys:null,t1:null,meta:null};
+const VT={cols:[],colMin:40,woodF:.55,snapC:.32,wR:.02,sc0:700,sc1:1000,clashA:30,clashT:.45,clashC:.5,bg:null,bgW:0,bgT:16,snap:.55,ownC:.5,snap2:1.05,margin:.1,wz:.15,wImg:.8,prior:{trail:.12,insp:.05,prest:.15},dbg:null,pl:null,busy:false,file:null,url:null,S:[],keys:null,t1:null,meta:null};
 const VTBASE=()=>location.protocol==='file:'?HELPWEB:new URL('./',location.href).href;
 const VTM=[0,11,12,13,14,15,16,17,18,19,20,23,24,25,26,27,28,29,30,31,32];
 const VTBONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[27,31],[24,26],[26,28],[28,32],[15,19],[16,20]];
 async function vtLoad(say){if(VT.pl)return VT.pl;say('Loading the tracker (about 19 MB, only the first time)…');
  // from this copy's own folder; where that is not allowed (or not there), from the app's website
  let base=VTBASE(),mod;try{mod=await import(base+'track/vision_bundle.mjs')}catch(e){if(base===HELPWEB)throw e;base=HELPWEB;mod=await import(base+'track/vision_bundle.mjs')}const fs=await mod.FilesetResolver.forVisionTasks(base+'track/wasm');
- const mk=d=>mod.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:base+'track/pose_landmarker_full.task',delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.4,minTrackingConfidence:.4});
+ const mk=d=>mod.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:base+'track/pose_landmarker_full.task',delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.4,minTrackingConfidence:.4,outputSegmentationMasks:true});
  try{VT.pl=await mk('GPU')}catch(e){VT.pl=await mk('CPU')}return VT.pl}
 const vtSeek=(v,t)=>new Promise(r=>{if(Math.abs(v.currentTime-t)<1e-3&&v.readyState>=2)return r();const f=()=>{v.removeEventListener('seeked',f);r()};v.addEventListener('seeked',f);v.currentTime=t});
 // the frame in grey at a working size, and the person's points in its pixels
@@ -10184,12 +10184,33 @@ function vtHSV(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(
 function vtColOK(r,g,b){const[h,s,v]=vtHSV(r,g,b);if(!VT.cols.length)return h>=12&&h<=45&&s>.35&&v>.15&&v<.97?(s>=.5?1:2):0;
  for(const c of VT.cols){if(c[1]<.18){if(s<.22&&Math.abs(v-c[2])<.14)return 1;continue}const dh=Math.min(Math.abs(h-c[0]),360-Math.abs(h-c[0]));if(dh<16&&Math.abs(s-c[1])<.28&&Math.abs(v-c[2])<.3)return 1}return 0}
 // the rifle from its colour: the longest straight run of rifle-coloured points that are not the room, his face or his hands
-function vtRifleCol(g,W,H,P,vis,shPx){const cm=g.cm;if(!cm)return null;const fr=.12*shPx,hr=.035*shPx,reach=RL*shPx/1.82*1.05,pts=[];
- const step=W>400?2:1;for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){const i=y*W+x;if(!cm[i])continue;
-  if(cm[i]===2&&(Math.hypot(x-P[0][0],y-P[0][1])<fr||Math.hypot(x-P[15][0],y-P[15][1])<.1*shPx||Math.hypot(x-P[16][0],y-P[16][1])<.1*shPx))continue;
+// his outline, from the body tracker: a little wider than he is, so its edge is not taken for the rifle
+const vtFreeMasks=res=>{if(res&&res.segmentationMasks)for(const m of res.segmentationMasks)try{m.close()}catch(e){}};
+function vtPerson(res,W,H){const m=res&&res.segmentationMasks&&res.segmentationMasks[0];if(!m||m.width!==W||m.height!==H)return null;let a;try{a=m.getAsFloat32Array()}catch(e){return null}
+ const r=Math.max(2,Math.round(W/150)),o=new Uint8Array(W*H),t=new Uint8Array(W*H);for(let i=0;i<a.length;i++)o[i]=a[i]>.5?1:0;
+ for(let y=0;y<H;y++){let run=-1e9;for(let x=0;x<W;x++){if(o[y*W+x])run=x;if(x-run<=r)t[y*W+x]=1}run=1e9;for(let x=W-1;x>=0;x--){if(o[y*W+x])run=x;if(run-x<=r)t[y*W+x]=1}}
+ const d=new Uint8Array(W*H);for(let x=0;x<W;x++){let run=-1e9;for(let y=0;y<H;y++){if(t[y*W+x])run=y;if(y-run<=r)d[y*W+x]=1}run=1e9;for(let y=H-1;y>=0;y--){if(t[y*W+x])run=y;if(run-y<=r)d[y*W+x]=1}}return d}
+// a held rifle moves smoothly: a frame that jumps away from the frames either side is dropped, and a short gap
+// (the rifle hidden for a moment, or too dark) is filled from the frames either side of it
+function vtSmooth(){const S=VT.S.filter(x=>x.f),ang=r=>Math.atan2(r.B[1]-r.A[1],r.B[0]-r.A[0]),dA=(a,b)=>{let d=Math.abs(a-b)%Math.PI;return Math.min(d,Math.PI-d)},mid=r=>[(r.A[0]+r.B[0])/2,(r.A[1]+r.B[1])/2];
+ for(let i=1;i<S.length-1;i++){const a=S[i-1].f.rcol,b=S[i].f.rcol,c=S[i+1].f.rcol;if(!a||!b||!c)continue;const kp=S[i].f.shPx/1.82;
+  if(dA(ang(a),ang(c))<.35&&dA(ang(b),ang(a))>.6&&dA(ang(b),ang(c))>.6){S[i].f.rcol=null;S[i].f.rdrop=1}
+  else{const ma=mid(a),mb=mid(b),mc=mid(c);if(Math.hypot(ma[0]-mc[0],ma[1]-mc[1])<.15*RL*kp&&Math.hypot(mb[0]-(ma[0]+mc[0])/2,mb[1]-(ma[1]+mc[1])/2)>.4*RL*kp){S[i].f.rcol=null;S[i].f.rdrop=1}}}
+ for(let i=0;i<S.length;i++){if(S[i].f.rcol)continue;let j=i;while(j<S.length&&!S[j].f.rcol)j++;const a=S[i-1],b=S[j];
+  if(a&&b&&b.t-a.t<=.4){const ra=a.f.rcol,rb=b.f.rcol;let B2=rb.A,A2=rb.B;
+   // match the ends the way round that moves least
+   const same=Math.hypot(ra.A[0]-rb.A[0],ra.A[1]-rb.A[1])+Math.hypot(ra.B[0]-rb.B[0],ra.B[1]-rb.B[1]),swp=Math.hypot(ra.A[0]-rb.B[0],ra.A[1]-rb.B[1])+Math.hypot(ra.B[0]-rb.A[0],ra.B[1]-rb.A[1]);if(same<=swp){A2=rb.A;B2=rb.B}
+   for(let k=i;k<j;k++){const u=(S[k].t-a.t)/(b.t-a.t),L=(p,q)=>[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u],A=L(ra.A,A2),B=L(ra.B,B2);
+    S[k].f.rcol={col:true,fill:1,n:0,A,B,flip:null,eA:0,eB:0,th:(Math.atan2(B[1]-A[1],B[0]-A[0])+Math.PI)%Math.PI,len:Math.hypot(B[0]-A[0],B[1]-A[1])}}}
+  i=j}}
+function vtRifleCol(g,W,H,P,vis,shPx){const cm=g.cm,pm=g.pm,bgOK=VT.bg&&VT.bgW===W;if(!cm&&!pm)return null;const fr=.12*shPx,hr=.035*shPx,reach=RL*shPx/1.82*1.05,pts=[];
+ const step=W>400?2:1;for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){const i=y*W+x;
+  // the rifle's colour; or, whatever its colour, something that is neither the room nor him
+  const out=pm&&bgOK&&!pm[i]&&Math.abs(g[i]-VT.bg[i])>=VT.bgT*1.6;if(!(cm&&cm[i])&&!out)continue;
+  if(!out&&cm[i]===2&&(Math.hypot(x-P[0][0],y-P[0][1])<fr||Math.hypot(x-P[15][0],y-P[15][1])<.1*shPx||Math.hypot(x-P[16][0],y-P[16][1])<.1*shPx))continue;
   // within a rifle's reach of a hand (a toss, out of reach, is for later)
   if(Math.hypot(x-P[15][0],y-P[15][1])>reach&&Math.hypot(x-P[16][0],y-P[16][1])>reach)continue;if(Math.hypot(x-P[15][0],y-P[15][1])<hr||Math.hypot(x-P[16][0],y-P[16][1])<hr)continue;
-  if(VT.bg&&VT.bgW===W&&Math.abs(g[i]-VT.bg[i])<VT.bgT)continue;pts.push([x,y])}
+  if(!out&&bgOK&&Math.abs(g[i]-VT.bg[i])<VT.bgT)continue;pts.push([x,y,out?0:1])}
  if(pts.length<VT.colMin)return null;
  // keep it quick: at most 1500 points
  let Q=pts;if(Q.length>1500){Q=[];const k=pts.length/1500;for(let i=0;i<1500;i++)Q.push(pts[Math.floor(i*k)])}
@@ -10199,8 +10220,11 @@ function vtRifleCol(g,W,H,P,vis,shPx){const cm=g.cm;if(!cm)return null;const fr=
   // he holds it: the line passes close to one of his hands
   if(Math.min(...[15,16].map(h=>Math.abs((P[h][0]-a[0])*uy-(P[h][1]-a[1])*ux)))>.07*shPx)continue;
   for(const q of Q){const qx=q[0]-a[0],qy=q[1]-a[1];if(Math.abs(qx*uy-qy*ux)<tol)pr.push(qx*ux+qy*uy)}if(pr.length<VT.colMin/2)continue;
-  pr.sort((x,y)=>x-y);let s0=0,bs=0,bl=0,bh=0;for(let i=1;i<=pr.length;i++){if(i===pr.length||pr[i]-pr[i-1]>gapMax){if(i-s0>bs){bs=i-s0;bl=pr[s0];bh=pr[i-1]}s0=i}}
-  if(!best||bs>best.n)best={n:bs,a,ux,uy,lo:bl,hi:bh}}
+  pr.sort((x,y)=>x-y);const hid=(t0,t1)=>{if(!pm)return false;for(const f of[.25,.5,.75]){const t=t0+(t1-t0)*f,x=Math.round(a[0]+ux*t),y=Math.round(a[1]+uy*t);if(x<0||y<0||x>=W||y>=H||!pm[y*W+x])return false}return true};
+  let s0=0,bs=0,bl=0,bh=0;for(let i=1;i<=pr.length;i++){if(i===pr.length||(pr[i]-pr[i-1]>gapMax&&!(pr[i]-pr[i-1]<RL*shPx/1.82*.45&&hid(pr[i-1],pr[i])))){if(i-s0>bs){bs=i-s0;bl=pr[s0];bh=pr[i-1]}s0=i}}
+  // the rifle a moment ago: a line that carries it on is likelier than one that jumps
+  let sc=bs;const pv=VT.prevR;if(pv){const pa=Math.atan2(pv.B[1]-pv.A[1],pv.B[0]-pv.A[0]),da=Math.abs(Math.atan2(uy,ux)-pa)%Math.PI,dd=Math.min(da,Math.PI-da),pm2=[(pv.A[0]+pv.B[0])/2,(pv.A[1]+pv.B[1])/2],md=Math.abs((pm2[0]-a[0])*uy-(pm2[1]-a[1])*ux);if(dd<.3&&md<.08*RL*shPx/1.82)sc*=1.35}
+  if(!best||sc>best.sc)best={n:bs,sc,a,ux,uy,lo:bl,hi:bh}}
  if(!best||best.n<VT.colMin/2||best.hi-best.lo<.12*shPx)return null;
  // refine: the straight line through that run, and how wide it is at each end (the butt is the wide end)
  const run=Q.filter(q=>{const qx=q[0]-best.a[0],qy=q[1]-best.a[1],t=qx*best.ux+qy*best.uy;return Math.abs(qx*best.uy-qy*best.ux)<tol*1.5&&t>=best.lo-2&&t<=best.hi+2});
@@ -10219,7 +10243,8 @@ function vtRifleCol(g,W,H,P,vis,shPx){const cm=g.cm;if(!cm)return null;const fr=
  // he holds it: a hand on it, or close to an end of the wood (a hand on the barrel)
  const segD=h=>{const t=clamp((h[0]-A[0])*ux+(h[1]-A[1])*uy,0,L);return Math.hypot(h[0]-A[0]-ux*t,h[1]-A[1]-uy*t)};if(Math.min(segD(P[15]),segD(P[16]))>.2*RL*kp)return null;
  const eA=ext(A,-ux,-uy),eB=ext(B,ux,uy);
- return{col:true,n:run.length,A,B,flip,eA,eB,th:(th+Math.PI)%Math.PI,len:L}}
+ const fc=run.reduce((s,q)=>s+q[2],0)/run.length;
+ return{col:true,n:run.length,A,B,flip,eA,eB,fc,th:(th+Math.PI)%Math.PI,len:L}}
 
 const vtI=(g,W,H,x,y)=>{if(x<0||y<0||x>W-2||y>H-2)return NaN;const i=x|0,j=y|0,a=x-i,b=y-j,o=j*W+i;return g[o]*(1-a)*(1-b)+g[o+1]*a*(1-b)+g[o+W]*(1-a)*b+g[o+W+1]*a*b};
 // the rifle in the picture: the straight line through the hand with the most rifle-like edges along it
@@ -10275,15 +10300,19 @@ function vtFrame(res,g,W,H){let lm=res.landmarks&&res.landmarks[0],wl=res.worldL
  // where a point of the builder figure would be in the picture: his world points to pixels by a straight fit
  let toPx=null,fromPx=null,s0f=1.82/Math.max(.3,shH);{const M=[[0,0,0],[0,0,0],[0,0,0]],bx=[0,0,0],by=[0,0,0];for(let i=0;i<33;i++){if(vis[i]<.3)continue;const a=[Wm[i][0],Wm[i][1],1];for(let r=0;r<3;r++){for(let q=0;q<3;q++)M[r][q]+=a[r]*a[q];bx[r]+=a[r]*P[i][0];by[r]+=a[r]*P[i][1]}}
   const sol=b=>{const A=M.map((r,i)=>[...r,b[i]]);for(let i=0;i<3;i++){let mx=i;for(let r=i+1;r<3;r++)if(Math.abs(A[r][i])>Math.abs(A[mx][i]))mx=r;[A[i],A[mx]]=[A[mx],A[i]];if(Math.abs(A[i][i])<1e-9)return null;for(let r=0;r<3;r++)if(r!==i){const k=A[r][i]/A[i][i];for(let q=i;q<4;q++)A[r][q]-=k*A[i][q]}}return A.map((r,i)=>r[3]/r[i])};
-  const ax=sol(bx),ay=sol(by),s0=1.82/Math.max(.3,shH);if(ax&&ay){toPx=B=>{const x=c[0]+(R[0]*B[0]+F[0]*B[2])/s0,y=gnd-B[1]/s0;return[ax[0]*x+ax[1]*y+ax[2],ay[0]*x+ay[1]*y+ay[2]]};
+  const ax=sol(bx),ay=sol(by),s0=1.82/Math.max(.3,shH);if(ax&&ay){// a phone's lens: its focal length is about three quarters of the picture's long side; from that and his size in
+   // the picture, how far he is from it. Nearer the lens than his body, a point shows farther from the picture's centre
+   const fpx=.75*Math.max(W,H),Zc=clamp(fpx*Math.max(.3,shH)/Math.max(20,shPx),.8,30),pp=[W/2,H/2],nearer=z=>(VT.away?-1:1)*z/s0;
+   const persp=(q,z,inv)=>{const d=clamp(nearer(z),-.6*Zc,.6*Zc),k=inv?(Zc-d)/Zc:Zc/(Zc-d);return[pp[0]+(q[0]-pp[0])*k,pp[1]+(q[1]-pp[1])*k]};
+   toPx=B=>{const x=c[0]+(R[0]*B[0]+F[0]*B[2])/s0,y=gnd-B[1]/s0;return persp([ax[0]*x+ax[1]*y+ax[2],ay[0]*x+ay[1]*y+ay[2]],B[2],false)};
    // and back: a pixel to the builder's terms, at a depth z in front of him (this frame's own scale, s0)
-   const det=ax[0]*ay[1]-ax[1]*ay[0];if(Math.abs(det)>1e-9&&Math.abs(R[0])>.3)fromPx=(q,z)=>{const u=q[0]-ax[2],w=q[1]-ay[2],x=(u*ay[1]-ax[1]*w)/det,y=(ax[0]*w-u*ay[0])/det;return[((x-c[0])*s0-F[0]*z)/R[0],(gnd-y)*s0,z]}}}
+   const det=ax[0]*ay[1]-ax[1]*ay[0];if(Math.abs(det)>1e-9&&Math.abs(R[0])>.3)fromPx=(q0,z)=>{const q=persp(q0,z,true),u=q[0]-ax[2],w=q[1]-ay[2],x=(u*ay[1]-ax[1]*w)/det,y=(ax[0]*w-u*ay[0])/det;return[((x-c[0])*s0-F[0]*z)/R[0],(gnd-y)*s0,z]}}}
  const kpx=shPx/1.82,wPx=Math.max(1.5,VT.wR*kpx);
  // how much of the line each standard position puts the rifle on looks like a rifle in this frame
  const tsc={};if(toPx&&shPx>20)for(const sk of STDA){const T=tplKey(sk,0),a=toPx(T.b),b=toPx(T.m),dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;let hit=0,n=0;
   for(let k=1;k<24;k++){const x=a[0]+dx*k/24,y=a[1]+dy*k/24;let v=0;for(const o of[-wPx,0,wPx])v=Math.max(v,vtRidge(g,W,H,x+nx*o,y+ny*o,nx,ny,dx/L,dy/L,wPx));n++;if(v>9)hit++}tsc[sk]=n?hit/n:.5}
  return{P,vis,Wm,R,F,U,gnd,c,shH,shPx,app,toPx,fromPx,s0:s0f,tsc,W0:W,H0:H,
-  rcol:shPx>20?vtRifleCol(g,W,H,P,vis,shPx):null,
+  rcol:shPx>20?(VT.prevR=vtRifleCol(g,W,H,P,vis,shPx)):(VT.prevR=null),
   rifle:shPx>20?(()=>{const r=vtRifle(g,W,H,P,vis,RL*kpx*1.05,wPx,shPx);return r&&{...r,kpx}})():null}}
 // the half-count key from one frame (s: the person's scale to the builder figure)
 // the position at one moment. The hands are what the tracker sees best, so each standard position is scored by how far
@@ -10340,7 +10369,8 @@ function vtKeyCol(f,s,prev,rh,lh,wd){const r=f.rcol,k0=s/f.s0,kp=f.shPx/1.82;
  const kpE=.08*RL*kp,edge=E=>E[0]<6||E[1]<6||E[0]>f.W0-7||E[1]>f.H0-7;let buttA;if(r.buttA!=null)buttA=r.buttA;else if(Math.abs(r.eA-r.eB)>kpE)buttA=r.eB>r.eA;else if(edge(B)!==edge(A))buttA=edge(B);else if(prev&&prev.m&&f.toPx){const pb=f.toPx(prev.b.map(v=>v/k0)),pm=f.toPx(prev.m.map(v=>v/k0));buttA=((pm[0]-pb[0])*u0[0]+(pm[1]-pb[1])*u0[1])>0}else buttA=A[1]>B[1];   // muzzle up
  if(!buttA){[A,B]=[B,A]}const ux=(B[0]-A[0])/L0,uy=(B[1]-A[1])/L0;
  // the wood is about seven tenths of the rifle; seen shorter, the rifle points partly toward the camera
- const seen=L0+Math.max(r.eA,r.eB),q=clamp(Math.max(seen/(RL*kp),L0/(VT.woodF*RL*kp)),.55,1),Mp=[A[0]+ux*RL*kp*q,A[1]+uy*RL*kp*q],dz=Math.sqrt(Math.max(0,1-q*q))*RL;
+ // only the wood seen (its colour): the rifle runs on past it; the whole rifle seen: as long as it looks, shorter when it points at the camera
+ const seen=L0+Math.max(r.eA,r.eB),woodOnly=r.fc==null||r.fc>.75,q=clamp(woodOnly?Math.max(seen/(RL*kp),L0/(VT.woodF*RL*kp)):seen/(RL*kp),.55,1),Mp=[A[0]+ux*RL*kp*q,A[1]+uy*RL*kp*q],dz=Math.sqrt(Math.max(0,1-q*q))*RL;
  const grip=V.len(V.s(rh,lh))<.1?rh:(Math.hypot(f.P[16][0]-A[0]-ux*L0*.3,f.P[16][1]-A[1]-uy*L0*.3)<Math.hypot(f.P[15][0]-A[0]-ux*L0*.3,f.P[15][1]-A[1]-uy*L0*.3)?rh:lh),z=clamp(grip[2],-.2,.6);
  const b=V.m(f.fromPx(A,z/k0),k0),m=V.a(V.m(f.fromPx(Mp,z/k0),k0),[0,0,dz]);
  // a standard position, if its rifle is where this one is in the picture
@@ -10405,7 +10435,7 @@ async function vtTrack(){if(VT.busy)return;const v=$('#vtVid'),msg=t=>{$('#vtMsg
  // He is left out of each of those frames (his body, and around his hands as far as a rifle reaches), so a spot where
  // he usually stands is not taken for the room; a spot he always covers is not learned at all.
  msg('Learning the room…');const K=31,fr=[],mk=[],BS=8,BW=Math.ceil(W/BS),BH=Math.ceil(H/BS);let ts=0;
- for(let k=0;k<K;k++){const t=v.duration*(k+.5)/K;await vtSeek(v,t);fr.push(Uint8Array.from(vtGrey(v,cv)));ts=Math.max(ts+1,Math.round(t*1000));let res=null;try{res=pl.detectForVideo(cv,ts)}catch(e){}
+ for(let k=0;k<K;k++){const t=v.duration*(k+.5)/K;await vtSeek(v,t);fr.push(Uint8Array.from(vtGrey(v,cv)));ts=Math.max(ts+1,Math.round(t*1000));let res=null;try{res=pl.detectForVideo(cv,ts)}catch(e){}vtFreeMasks(res);
   const m=new Uint8Array(BW*BH),lm=res&&res.landmarks&&res.landmarks[0];
   if(lm){const P=lm.map(q=>[q.x*W,q.y*H]),gp=Math.max(...[27,28,29,30,31,32].map(i=>P[i][1])),shPx=Math.max(20,gp-(P[11][1]+P[12][1])/2),lw=.2*shPx,rr=RL*shPx/1.82;
    const sg=[...VTLIMB,[11,12],[23,24],[11,24],[12,23],[0,11],[0,12],[27,31],[28,32]].map(([a,b])=>[P[a],P[b]]);
@@ -10419,9 +10449,9 @@ async function vtTrack(){if(VT.busy)return;const v=$('#vtVid'),msg=t=>{$('#vtMsg
  // the whole video, about 15 frames a second (fewer for a long one)
  const dt=Math.max(1/15,v.duration/1200);VT.S=[];VT.meta={W,H};
  // its own clock, after the room's frames: the tracker smooths by time, so it must see the real spacing between frames
- const t0ms=ts+2000;for(let t=0;t<=v.duration-.02;t+=dt){await vtSeek(v,t);const g=vtGrey(v,cv);ts=Math.max(ts+1,t0ms+Math.round(t*1000));let res;try{res=pl.detectForVideo(cv,ts)}catch(e){res=null}
+ VT.prevR=null;const t0ms=ts+2000;for(let t=0;t<=v.duration-.02;t+=dt){await vtSeek(v,t);const g=vtGrey(v,cv);ts=Math.max(ts+1,t0ms+Math.round(t*1000));let res;try{res=pl.detectForVideo(cv,ts)}catch(e){res=null}g.pm=vtPerson(res,W,H);vtFreeMasks(res);
   const f=res?vtFrame(res,g,W,H):null;VT.S.push({t,f});vtDraw();msg(`Tracking: ${Math.round(t/v.duration*100)}%`);await new Promise(r=>setTimeout(r,0))}
- VT.dt=dt;vtOrient();
+ VT.dt=dt;vtSmooth();vtOrient();
  // his size: the steadiest shoulder height while he stands
  const hs=VT.S.filter(x=>x.f).map(x=>x.f.shH).sort((a,b)=>a-b);VT.meta.s=hs.length?1.82/hs[hs.length>>1]:1;
  }finally{VT.busy=false;$('#vtGo').disabled=false}
