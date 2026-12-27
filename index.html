@@ -4862,17 +4862,18 @@ figcaption{font-size:13px;color:var(--mute);padding:6px 10px;border-top:1px soli
       <label class="vtf"><span>1. Choose a video of one Marine doing the movement</span><input id="vtFile" type="file" accept="video/*"></label>
       <p class="mute vttip">Film him from the front with the whole body and rifle in the picture, the camera still and level, in good light. Use a fixed tempo you know. The video stays on this device.</p>
       <div id="vtWork" hidden>
-        <p class="vtf"><span>2. The counts</span></p>
         <div class="row vtrow"><label>He faces <select id="vtFace"><option value="0">the camera</option><option value="1">away from the camera</option></select></label></div>
-        <div class="row vtrow"><label>Tempo <input id="vtTempo" type="number" min="40" max="240" step="1"> counts a minute</label></div>
+        <p class="vtf"><span>2. Track him</span></p>
+        <div class="row vtrow"><button id="vtGo" class="play">Track the video</button></div>
+        <p class="vtf"><span>3. The counts</span></p>
+        <div class="row vtrow"><label>Tempo <input id="vtTempo" type="number" min="30" max="240" step="1"> counts a minute</label></div>
         <div class="row vtrow"><button id="vtOne">This frame is count 1</button><span class="mute">Count 1: <b id="vtT1">start</b></span></div>
-        <div class="row vtrow"><button id="vtSnd">Find the counts from the sound</button></div>
+        <div class="row vtrow"><button id="vtSnd">From the sound</button><button id="vtFeet">From his feet</button></div>
         <div class="row vtrow"><label>Counts <input id="vtN" type="number" min="1" max="96" step="1"></label><label>Name <input id="vtName" maxlength="40"></label></div>
-        <p class="vtf"><span>3. Track and make it</span></p>
-        <div class="row vtrow"><button id="vtGo" class="play">Track the video</button><button id="vtMake" disabled>Make the movement</button></div>
+        <div class="row vtrow"><button id="vtMake" disabled>Make the movement</button></div>
       </div>
       <p id="vtMsg" role="status" class="vtmsg"></p>
-      <p class="mute vttip">Each half count snaps to a standard position (attention, port, right or left shoulder, present, ceremonial at ease, inspection, trail) when he is close to one. A count it is unsure of is left out, and the builder moves the rifle smoothly between the counts either side. Spins and tosses are not tracked yet. The new movement opens in the builder to check and adjust. Tracking by Google MediaPipe, loaded from the app’s website the first time.</p>
+      <p class="mute vttip">Each half count snaps to a standard position (attention, port, right or left shoulder, present, ceremonial at ease, inspection, trail) when he is close to one; otherwise the rifle is placed where the picture shows it (marked Own). A count it cannot see is left out, and the builder moves the rifle smoothly between the counts either side. Spins and tosses are not tracked yet, and a still camera works best: the app learns the room so it can tell the rifle from it. The new movement opens in the builder to check and adjust. Tracking by Google MediaPipe, loaded from the app’s website the first time.</p>
     </div>
   </div>
 </dialog>
@@ -10162,7 +10163,7 @@ function mbOpen(make){exitTime();mbSnap=JSON.stringify(S);mb.undo=[];mb.time=0;i
    the long straight object through his right hand: the line with a pair of parallel edges, a rifle's width apart, along it.
    Its known length gives how far it tilts toward or away from the camera. At each half count the rifle and hands go into the
    builder's terms (butt, bayonet tip, hands on or off the rifle), snapped to a standard position when they are close to one. */
-const VT={snap:.55,ownC:.85,ownE:.15,snap2:1.05,margin:.1,wz:.15,wImg:.8,prior:{trail:.12,insp:.05,prest:.15},dbg:null,pl:null,busy:false,file:null,url:null,S:[],keys:null,t1:null,meta:null};
+const VT={wR:.02,sc0:700,sc1:1000,clashA:30,clashT:.45,clashC:.5,bg:null,bgW:0,bgT:16,snap:.55,ownC:.5,snap2:1.05,margin:.1,wz:.15,wImg:.8,prior:{trail:.12,insp:.05,prest:.15},dbg:null,pl:null,busy:false,file:null,url:null,S:[],keys:null,t1:null,meta:null};
 const VTBASE=()=>location.protocol==='file:'?HELPWEB:new URL('./',location.href).href;
 const VTM=[0,11,12,13,14,15,16,17,18,19,20,23,24,25,26,27,28,29,30,31,32];
 const VTBONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[27,31],[24,26],[26,28],[28,32],[15,19],[16,20]];
@@ -10177,20 +10178,38 @@ function vtGrey(v,cv){const W=cv.width,H=cv.height,x=cv.getContext('2d',{willRea
  for(let i=0;i<W*H;i++)g[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];return g}
 const vtI=(g,W,H,x,y)=>{if(x<0||y<0||x>W-2||y>H-2)return NaN;const i=x|0,j=y|0,a=x-i,b=y-j,o=j*W+i;return g[o]*(1-a)*(1-b)+g[o+1]*a*(1-b)+g[o+W]*(1-a)*b+g[o+W+1]*a*b};
 // the rifle in the picture: the straight line through the hand with the most rifle-like edges along it
-function vtRidge(g,W,H,x,y,nx,ny,dx,dy,wPx){const st=Math.max(1.5,wPx*.6);let bestR=0;for(const w of[wPx*.7,wPx*1.1,wPx*1.7]){let c=0,l=0,r=0,n=0;for(const a of[-1,0,1]){const cx=x+dx*a*st*.5,cy=y+dy*a*st*.5,C=vtI(g,W,H,cx,cy),L=vtI(g,W,H,cx-nx*w,cy-ny*w),R=vtI(g,W,H,cx+nx*w,cy+ny*w);if(isNaN(C)||isNaN(L)||isNaN(R))continue;c+=C;l+=L;r+=R;n++}
-  if(!n)continue;c/=n;l/=n;r/=n;const a=c-l,b=c-r;if(a*b<=0)continue;const v=Math.min(Math.abs(a),Math.abs(b));if(v>bestR)bestR=v}return bestR}
-function vtRifle(g,W,H,P,hand,lenPx,wPx){const ix=hand===16?20:19,px=hand===16?18:17,Hd=[(P[hand][0]+P[ix][0]+P[px][0])/3,(P[hand][1]+P[ix][1]+P[px][1])/3];
- // a rifle is a narrow ridge: darker or lighter than both sides at about its own width. An arm, a sleeve or the belt's
- // edge is a step (different on one side only), so it hardly counts; a long ridge through the hand is the rifle.
- const st=Math.max(1.5,wPx*.6),N=Math.ceil(lenPx/st);let best=null;const ridge=(x,y,nx,ny,dx,dy)=>vtRidge(g,W,H,x,y,nx,ny,dx,dy,wPx);
+// signed: above 0 when the middle is lighter than both sides, below 0 when darker
+function vtRidgeS(g,W,H,x,y,nx,ny,dx,dy,wPx){const st=Math.max(1.5,wPx*.6);let best=0;for(const w of[wPx*.7,wPx*1.1,wPx*1.7]){let c=0,l=0,r=0,n=0;for(const a of[-1,0,1]){const cx=x+dx*a*st*.5,cy=y+dy*a*st*.5,C=vtI(g,W,H,cx,cy),L=vtI(g,W,H,cx-nx*w,cy-ny*w),R=vtI(g,W,H,cx+nx*w,cy+ny*w);if(isNaN(C)||isNaN(L)||isNaN(R))continue;c+=C;l+=L;r+=R;n++}
+  if(!n)continue;c/=n;l/=n;r/=n;const a=c-l,b=c-r;if(a*b<=0)continue;const v=Math.sign(a)*Math.min(Math.abs(a),Math.abs(b));if(Math.abs(v)>Math.abs(best))best=v}return best}
+// the room without him: with a still camera, what each spot looks like most of the time. A point of the rifle
+// is never the room, so a line made of points that look just like the room is the room's (a bed, a door, a shelf).
+function vtFg(g,W,H,x,y){const b=VT.bg;if(!b||VT.bgW!==W)return true;const C=vtI(g,W,H,x,y),B=vtI(b,W,H,x,y);return !(Math.abs(C-B)<VT.bgT)}   // NaN (never seen empty): not ruled out
+function vtRidge(g,W,H,x,y,nx,ny,dx,dy,wPx){return Math.abs(vtRidgeS(g,W,H,x,y,nx,ny,dx,dy,wPx))}
+// his limbs and sides, as lines: a straight edge along one of them is his clothes, not the rifle
+const VTLIMB=[[23,25],[25,27],[24,26],[26,28],[11,23],[12,24],[11,13],[13,15],[12,14],[14,16]];
+function vtRifle(g,W,H,P,vis,lenPx,wPx,shPx){let best=null;
+ for(const hand of[16,15]){if(vis[hand]<.3)continue;const ix=hand===16?20:19,px=hand===16?18:17,Hd=[(P[hand][0]+P[ix][0]+P[px][0])/3,(P[hand][1]+P[ix][1]+P[px][1])/3];
+  const r=vtRifle1(g,W,H,P,Hd,lenPx,wPx,shPx);if(r&&(!best||r.sc>best.sc))best={...r,hand}}
+ return best}
+function vtRifle1(g,W,H,P,Hd,lenPx,wPx,shPx){
+ // a rifle is a narrow ridge, darker (or lighter) than both sides at about its own width, and the same all along.
+ // A sleeve's or a trouser leg's edge is a step, or runs along his limb, so it does not count. Off his body, a ridge
+ // that is not the room can only be the rifle, so it counts double.
+ const st=Math.max(1.5,wPx*.6),N=Math.ceil(lenPx/st),lw=.13*shPx;let best=null;
+ const seg=([a,b])=>{const dx=P[b][0]-P[a][0],dy=P[b][1]-P[a][1],L=Math.hypot(dx,dy)||1;return{a:P[a],dx:dx/L,dy:dy/L,L}};
+ const limb=VTLIMB.map(seg),body=[...VTLIMB,[11,12],[23,24],[11,24],[12,23],[0,11],[0,12]].map(seg);
+ const dist=(l,x,y)=>{const qx=x-l.a[0],qy=y-l.a[1],t=clamp(qx*l.dx+qy*l.dy,0,l.L);return Math.hypot(qx-l.dx*t,qy-l.dy*t)};
+ const onLimb=(x,y,dx,dy)=>limb.some(l=>Math.abs(dx*l.dx+dy*l.dy)>=.94&&dist(l,x,y)<lw);
+ const offBody=(x,y)=>!body.some(l=>dist(l,x,y)<lw*1.3)&&Math.hypot(x-P[0][0],y-P[0][1])>lw*1.8;
+ const M=Math.round(N*.97);   // the rifle's length in steps; the window slides so that the hand is anywhere on it
  for(let a=0;a<180;a+=2){const th=a*Math.PI/180,dx=Math.cos(th),dy=Math.sin(th),nx=-dy,ny=dx;
-  for(const off of[-wPx,0,wPx]){const ox=Hd[0]+nx*off,oy=Hd[1]+ny*off,prof=new Float32Array(2*N+1);
-   for(let k=-N;k<=N;k++){const t=k*st;prof[k+N]=ridge(ox+dx*t,oy+dy*t,nx,ny,dx,dy)}
-   // the run through the hand: gaps are allowed where a hand or an arm covers it
-   const thr=9,gmax=Math.max(3,Math.round(N*.16));let lo=N,hi=N,gap=0;for(let k=N+1;k<=2*N;k++){if(prof[k]>thr){hi=k;gap=0}else if(++gap>gmax)break}
-   gap=0;for(let k=N-1;k>=0;k--){if(prof[k]>thr){lo=k;gap=0}else if(++gap>gmax)break}
-   let sc=0;for(let k=lo;k<=hi;k++)sc+=Math.min(prof[k],60);const span=(hi-lo)*st;if(span>lenPx*1.08)sc*=lenPx/span;
-   if(!best||sc>best.sc)best={sc,th,lo:(lo-N)*st,hi:(hi-N)*st,Hd:[ox,oy],hand}}}
+  for(const off of[-wPx*.6,0,wPx*.6]){const ox=Hd[0]+nx*off,oy=Hd[1]+ny*off,prof=new Float32Array(2*N+1);let sum=0;
+   for(let k=-N;k<=N;k++){const t=k*st,x=ox+dx*t,y=oy+dy*t;let v=onLimb(x,y,dx,dy)||!vtFg(g,W,H,x,y)?0:vtRidgeS(g,W,H,x,y,nx,ny,dx,dy,wPx);if(v&&offBody(x,y))v*=2;prof[k+N]=v;sum+=Math.max(-60,Math.min(60,v))}
+   const sg=sum<0?-1:1;const c=new Float32Array(2*N+2);for(let k=0;k<=2*N;k++){const v=Math.min(80,Math.max(0,prof[k]*sg));prof[k]=v;c[k+1]=c[k]+(v>9?v:0)}
+   // the best stretch of his rifle's length that has the hand on it, then its ends where the ridge is
+   let bs=-1,b0=0;for(let s0=Math.max(0,N-M);s0<=N&&s0+M<=2*N;s0++){const v=c[s0+M+1]-c[s0];if(v>bs){bs=v;b0=s0}}
+   if(bs<=0)continue;let lo=b0,hi=b0+M;while(lo<N&&prof[lo]<=9)lo++;while(hi>N&&prof[hi]<=9)hi--;
+   if(!best||bs>best.sc)best={sc:bs,th,lo:(lo-N)*st,hi:(hi-N)*st,Hd:[ox,oy]}}}
  return best}
 // one frame: the person's points in the builder's terms, and the rifle
 // MediaPipe's left and right, by pairs: when it takes his front for his back it swaps them
@@ -10209,15 +10228,17 @@ function vtFrame(res,g,W,H){let lm=res.landmarks&&res.landmarks[0],wl=res.worldL
  const app=(p,s)=>{const q=sub(p,c);return[dot(q,R)*s,(gnd-p[1])*s,dot(q,F)*s]};
  const gp=Math.max(...[27,28,29,30,31,32].map(i=>P[i][1])),shPx=gp-(P[11][1]+P[12][1])/2;   // pixels from the feet to the shoulders
  // where a point of the builder figure would be in the picture: his world points to pixels by a straight fit
- let toPx=null;{const M=[[0,0,0],[0,0,0],[0,0,0]],bx=[0,0,0],by=[0,0,0];for(let i=0;i<33;i++){if(vis[i]<.3)continue;const a=[Wm[i][0],Wm[i][1],1];for(let r=0;r<3;r++){for(let q=0;q<3;q++)M[r][q]+=a[r]*a[q];bx[r]+=a[r]*P[i][0];by[r]+=a[r]*P[i][1]}}
+ let toPx=null,fromPx=null,s0f=1.82/Math.max(.3,shH);{const M=[[0,0,0],[0,0,0],[0,0,0]],bx=[0,0,0],by=[0,0,0];for(let i=0;i<33;i++){if(vis[i]<.3)continue;const a=[Wm[i][0],Wm[i][1],1];for(let r=0;r<3;r++){for(let q=0;q<3;q++)M[r][q]+=a[r]*a[q];bx[r]+=a[r]*P[i][0];by[r]+=a[r]*P[i][1]}}
   const sol=b=>{const A=M.map((r,i)=>[...r,b[i]]);for(let i=0;i<3;i++){let mx=i;for(let r=i+1;r<3;r++)if(Math.abs(A[r][i])>Math.abs(A[mx][i]))mx=r;[A[i],A[mx]]=[A[mx],A[i]];if(Math.abs(A[i][i])<1e-9)return null;for(let r=0;r<3;r++)if(r!==i){const k=A[r][i]/A[i][i];for(let q=i;q<4;q++)A[r][q]-=k*A[i][q]}}return A.map((r,i)=>r[3]/r[i])};
-  const ax=sol(bx),ay=sol(by),s0=1.82/Math.max(.3,shH);if(ax&&ay)toPx=B=>{const x=c[0]+(R[0]*B[0]+F[0]*B[2])/s0,y=gnd-B[1]/s0;return[ax[0]*x+ax[1]*y+ax[2],ay[0]*x+ay[1]*y+ay[2]]}}
- const kpx=shPx/1.82,wPx=Math.max(1.5,.045*kpx);
+  const ax=sol(bx),ay=sol(by),s0=1.82/Math.max(.3,shH);if(ax&&ay){toPx=B=>{const x=c[0]+(R[0]*B[0]+F[0]*B[2])/s0,y=gnd-B[1]/s0;return[ax[0]*x+ax[1]*y+ax[2],ay[0]*x+ay[1]*y+ay[2]]};
+   // and back: a pixel to the builder's terms, at a depth z in front of him (this frame's own scale, s0)
+   const det=ax[0]*ay[1]-ax[1]*ay[0];if(Math.abs(det)>1e-9&&Math.abs(R[0])>.3)fromPx=(q,z)=>{const u=q[0]-ax[2],w=q[1]-ay[2],x=(u*ay[1]-ax[1]*w)/det,y=(ax[0]*w-u*ay[0])/det;return[((x-c[0])*s0-F[0]*z)/R[0],(gnd-y)*s0,z]}}}
+ const kpx=shPx/1.82,wPx=Math.max(1.5,VT.wR*kpx);
  // how much of the line each standard position puts the rifle on looks like a rifle in this frame
  const tsc={};if(toPx&&shPx>20)for(const sk of STDA){const T=tplKey(sk,0),a=toPx(T.b),b=toPx(T.m),dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;let hit=0,n=0;
   for(let k=1;k<24;k++){const x=a[0]+dx*k/24,y=a[1]+dy*k/24;let v=0;for(const o of[-wPx,0,wPx])v=Math.max(v,vtRidge(g,W,H,x+nx*o,y+ny*o,nx,ny,dx/L,dy/L,wPx));n++;if(v>9)hit++}tsc[sk]=n?hit/n:.5}
- return{P,vis,Wm,R,F,U,gnd,c,shH,shPx,app,toPx,tsc,
-  rifle:shPx>20?(()=>{const r=vtRifle(g,W,H,P,vis[16]>=vis[15]-.2?16:15,RL*kpx*1.05,wPx);return r&&{...r,kpx}})():null}}
+ return{P,vis,Wm,R,F,U,gnd,c,shH,shPx,app,toPx,fromPx,s0:s0f,tsc,
+  rifle:shPx>20?(()=>{const r=vtRifle(g,W,H,P,vis,RL*kpx*1.05,wPx,shPx);return r&&{...r,kpx}})():null}}
 // the half-count key from one frame (s: the person's scale to the builder figure)
 // the position at one moment. The hands are what the tracker sees best, so each standard position is scored by how far
 // his hands are from where it puts them (depth counts for less: one camera judges it worst), plus how far the rifle's
@@ -10225,7 +10246,7 @@ function vtFrame(res,g,W,H){let lm=res.landmarks&&res.landmarks[0],wl=res.worldL
 function vtKey(f,s,prev){if(!f)return null;const r=f.rifle;
  const hand=i=>{const q=[(f.Wm[i][0]+f.Wm[i+4][0]+f.Wm[i+2][0])/3,(f.Wm[i][1]+f.Wm[i+4][1]+f.Wm[i+2][1])/3,(f.Wm[i][2]+f.Wm[i+4][2]+f.Wm[i+2][2])/3];return f.app(q,s)};
  const rh=hand(16),lh=hand(15),wd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],(a[2]-b[2])*VT.wz);
- const conf=r?clamp((r.sc-250)/900,0,1):0,id=r?[Math.cos(r.th),Math.sin(r.th)]:null;
+ const conf=r?clamp((r.sc-VT.sc0)/VT.sc1,0,1):0,id=r?[Math.cos(r.th),Math.sin(r.th)]:null;
  const toImg=u=>[u[0]*f.R[0]+u[2]*f.F[0],u[0]*f.R[1]-u[1]+u[2]*f.F[1]];
  const lineErr=u=>{if(!id)return 0;const q=toImg(u),L=Math.hypot(q[0],q[1]);if(L<.35)return .35;const c=Math.abs(q[0]*id[0]+q[1]*id[1])/L;return Math.sqrt(Math.max(0,1-c*c))};
  let best=null;const all={};for(const sk of STDA){const T=tplKey(sk,0),gT=geo(T),hR=handPos(T.rh,T.b,gT.dir),hL=handPos(T.lh,T.b,gT.dir);
@@ -10233,21 +10254,23 @@ function vtKey(f,s,prev){if(!f)return null;const r=f.rifle;
  if(VT.dbg)VT.dbg.push({all,tsc:f.tsc,rh,lh});
  // a position he is plainly in, or one that is near and clearly nearer than any other
  const sec=Math.min(...STDA.filter(k=>k!==best.sk).map(k=>all[k]));
- if(best.e<VT.snap||best.e<VT.snap2&&sec-best.e>VT.margin)return{std:best.sk,e:best.e,...tplKey(best.sk,0)};
- // his own position: the rifle along the line the picture shows through his gripping hand, or through both hands
- const both=V.len(V.s(rh,lh))>.35;let dirs=[];
- if(r){const dx=Math.cos(r.th),dy=Math.sin(r.th),l2=(r.hi-r.lo)/r.kpx/s*1.82/1.82,inP=Math.min(1,l2/RL),dz=Math.sqrt(Math.max(0,1-inP*inP));
-  for(const sg of[1,-1]){const v=[dx*inP,dy*inP,dz*sg];dirs.push(V.n([v[0]*f.R[0]+v[1]*f.R[1]+v[2]*f.R[2],-v[1],v[0]*f.F[0]+v[1]*f.F[1]+v[2]*f.F[2]]))}}
- if(both)dirs.push(V.n(V.s(lh,rh)));if(!dirs.length)dirs.push([0,1,0]);
- const grip=r&&r.hand===15?lh:rh,other=grip===rh?lh:rh;
- const near=(h,b,m)=>{const d=V.s(m,b),L=V.len(d),t=clamp(((h[0]-b[0])*d[0]+(h[1]-b[1])*d[1]+(h[2]-b[2])*d[2])/(L*L),0,1),q=V.a(b,V.m(d,t));return{dist:V.len(V.s(h,q)),g:t}};
- const opts=[];for(const u0 of dirs)for(const sg of[1,-1]){const u=V.m(u0,sg);
-  // the grip a quarter of the way up from the butt unless the other hand says otherwise
-  const b=V.a(grip,V.m(u,-RL*.3)),m=V.a(b,V.m(u,RL));const o=near(other,b,m);opts.push({b,m,e:o.dist+(b[1]<-.05?1:0)+(prev&&prev.m?.25*V.len(V.s(V.n(V.s(m,b)),V.n(V.s(prev.m,prev.b)))):0)})}
- opts.sort((a,b)=>a.e-b.e);const o=opts[0],R1=near(rh,o.b,o.m),L1=near(lh,o.b,o.m);
- // only when the picture plainly shows the rifle there; otherwise the builder fills the gap between the counts it is sure of
- if(!r||conf<VT.ownC||o.e>VT.ownE)return null;
- return{b:o.b,m:o.m,rh:R1.dist<.18?{g:+R1.g.toFixed(3)}:{p:rh},lh:L1.dist<.18?{g:+L1.g.toFixed(3)}:{p:lh},sp:{ax:'side',n:0},e:best?best.e:9,near:best&&best.sk}}
+ // ...unless the picture plainly shows the rifle at another angle
+ let clash=false;if(r&&conf>=VT.clashC){const T=tplKey(best.sk,0),q=toImg(geo(T).dir),Lq=Math.hypot(q[0],q[1]);if(Lq>.35){const c=Math.abs(q[0]*id[0]+q[1]*id[1])/Lq;clash=c<Math.cos(VT.clashA*Math.PI/180)&&!(f.tsc&&f.tsc[best.sk]>VT.clashT)}}
+ if(!clash&&best.e<VT.snap2)return{std:best.sk,e:best.e,...tplKey(best.sk,0)};
+ // his own position: the rifle where the picture shows it, mapped back onto him at the depth of the hand that holds it
+ if(!r||!f.fromPx||conf<VT.ownC)return null;
+ const k0=s/f.s0,dx=Math.cos(r.th),dy=Math.sin(r.th),grip=r.hand===15?lh:rh,z=clamp(grip[2],-.2,.6);
+ const E=[r.lo,r.hi].map(t=>V.m(f.fromPx([r.Hd[0]+dx*t,r.Hd[1]+dy*t],z/k0),k0));
+ let a=E[0],b=E[1];const Lv=V.len(V.s(b,a));if(Lv<.25)return null;
+ // the far end from his hand is the end the picture shows best: keep it, and run the rifle back from it through his
+ // hand. Much shorter than the rifle in the picture, it also points toward the camera.
+ {const fa=V.len(V.s(a,grip))>V.len(V.s(b,grip)),tip=fa?a:b,u2=V.n(V.s(fa?b:a,tip));let w=u2;if(Lv<RL*.6){const dz=Math.sqrt(RL*RL-Lv*Lv)/RL;w=V.n(V.a(V.m(u2,Lv/RL),[0,0,-dz]))}
+  const back=V.a(tip,V.m(w,RL));if(fa){a=tip;b=back}else{b=tip;a=back}}
+ // which end is the muzzle: the way it pointed last time, or up
+ let B=a,Mz=b;if(prev&&prev.m){const pd=V.s(prev.m,prev.b);if(V.len(pd)&&(pd[0]*(b[0]-a[0])+pd[1]*(b[1]-a[1])+pd[2]*(b[2]-a[2]))<0){B=b;Mz=a}}else if(a[1]>b[1]){B=b;Mz=a}
+ const near=(h,b,m)=>{const d=V.s(m,b),L=V.len(d),t=clamp(((h[0]-b[0])*d[0]+(h[1]-b[1])*d[1]+(h[2]-b[2])*d[2])/(L*L),0,1),q=V.a(b,V.m(d,t));return{dist:Math.hypot(h[0]-q[0],h[1]-q[1]),g:t}};
+ const R1=near(rh,B,Mz),L1=near(lh,B,Mz);
+ return{b:B.map(v=>+v.toFixed(3)),m:Mz.map(v=>+v.toFixed(3)),rh:R1.dist<.2?{g:+R1.g.toFixed(3)}:{p:rh},lh:L1.dist<.2?{g:+L1.g.toFixed(3)}:{p:lh},sp:{ax:'side',n:0},e:best?best.e:9,near:best&&best.sk}}
 // counts from the sound: rifle slaps and heel clicks are sharp, so the beat is the steady spacing of the loudest onsets
 async function vtBeats(file){const ac=new(window.AudioContext||window.webkitAudioContext)();try{const buf=await ac.decodeAudioData(await file.arrayBuffer());
  const x=buf.getChannelData(0),sr=buf.sampleRate,hop=Math.round(sr/100),n=Math.floor(x.length/hop),en=new Float32Array(n);
@@ -10273,32 +10296,75 @@ function vtUI(){const d=$('#dVT');if(d.dataset.on)return;d.dataset.on=1;
  const v=$('#vtVid'),ov=$('#vtOv'),msg=t=>{$('#vtMsg').textContent=t};
  const fit=()=>{const r=v.getBoundingClientRect();ov.width=Math.round(r.width*(devicePixelRatio||1));ov.height=Math.round(r.height*(devicePixelRatio||1));ov.style.width=r.width+'px';ov.style.height=r.height+'px';vtDraw()};
  $('#vtFile').onchange=e=>{const f=e.target.files[0];if(!f)return;VT.file=f;if(VT.url)URL.revokeObjectURL(VT.url);VT.url=URL.createObjectURL(f);v.src=VT.url;VT.S=[];VT.keys=null;VT.t1=null;$('#vtMake').disabled=true;$('#vtCells').innerHTML='';
-  v.onloadedmetadata=()=>{$('#vtWork').hidden=false;$('#vtName').value=f.name.replace(/\.[^.]+$/,'').slice(0,40);$('#vtN').value=Math.max(2,Math.min(64,Math.floor(v.duration*(+$('#vtTempo').value||120)/60)));msg('Play or scrub to his first count and press "This frame is count 1", or let the app find the counts from the sound.');setTimeout(fit,50)}};
+  VT.bg=null;v.onloadedmetadata=()=>{$('#vtWork').hidden=false;$('#vtName').value=f.name.replace(/\.[^.]+$/,'').slice(0,40);$('#vtN').value='';$('#vtT1').textContent='start';msg('Press Track the video. It takes about as long as the video on a phone, a few times that on an older one.');setTimeout(fit,50)}};
  $('#vtTempo').value=S.tempo||120;
- $('#vtOne').onclick=()=>{VT.t1=v.currentTime;$('#vtT1').textContent=v.currentTime.toFixed(2)+' s';msg('Count 1 is at '+v.currentTime.toFixed(2)+' s. Set how many counts, then press Track.')};
+ $('#vtOne').onclick=()=>{VT.t1=v.currentTime;$('#vtT1').textContent=v.currentTime.toFixed(2)+' s';$('#vtN').value='';if(VT.S.length)vtKeys();else msg('Count 1 is at '+v.currentTime.toFixed(2)+' s. Now press Track the video.')};
+ $('#vtTempo').onchange=()=>{$('#vtN').value='';if(VT.S.length)vtKeys()};$('#vtN').onchange=()=>{if(VT.S.length)vtKeys()};
+ $('#vtFeet').onclick=()=>{if(!VT.S.length){msg('Track the video first: his feet are read from the tracking.');return}const b=vtFeet();if(!b){msg('His feet do not keep a steady beat in this video. Use the sound, or set count 1 and the tempo yourself.');return}
+  $('#vtTempo').value=b.tempo;VT.t1=b.first;$('#vtT1').textContent=b.first.toFixed(2)+' s';$('#vtN').value='';v.currentTime=b.first;vtKeys(false);msg(`From his feet: ${b.tempo} counts a minute, count 1 at ${b.first.toFixed(2)} s, where a foot comes down. If he steps on every other count, double the tempo.`)};
  $('#vtSnd').onclick=async()=>{if(!VT.file)return;msg('Listening for the counts…');try{const b=await vtBeats(VT.file);if(!b){msg('No steady beat in the sound. Set count 1 and the tempo yourself.');return}
-   $('#vtTempo').value=b.tempo;VT.t1=b.first;$('#vtT1').textContent=b.first.toFixed(2)+' s';v.currentTime=b.first;msg(`Found a beat of ${b.tempo} counts a minute, starting at ${b.first.toFixed(2)} s. Check it by playing the video, then press Track.`)}catch(e){msg('This video\u2019s sound could not be read here. Set count 1 and the tempo yourself.')}};
+   $('#vtTempo').value=b.tempo;VT.t1=b.first;$('#vtT1').textContent=b.first.toFixed(2)+' s';$('#vtN').value='';v.currentTime=b.first;if(VT.S.length)vtKeys(false);msg(`From the sound: ${b.tempo} counts a minute, starting at ${b.first.toFixed(2)} s. Check it by playing the video`+(VT.S.length?'.':', then press Track the video.'))}catch(e){msg('This video\u2019s sound could not be read here. Set count 1 and the tempo yourself.')}};
  $('#vtGo').onclick=()=>vtTrack().catch(e=>{console.error(e);VT.busy=false;$('#vtGo').disabled=false;msg(e&&e.netWhy?e.netWhy:'The tracker could not start: '+(e&&e.message||e)+'. It loads from the app\u2019s website, so it needs an internet connection the first time.')});
  $('#vtMake').onclick=vtMake;
  v.addEventListener('timeupdate',vtDraw);v.addEventListener('seeked',vtDraw);addEventListener('resize',()=>{if(d.open)fit()});d.addEventListener('close',()=>v.pause());
  $('#vtCells').addEventListener('click',e=>{const c=e.target.closest('[data-t]');if(c)v.currentTime=+c.dataset.t})}
 function vtOpen(){vtUI();$('#dVT').showModal()}
 async function vtTrack(){if(VT.busy)return;const v=$('#vtVid'),msg=t=>{$('#vtMsg').textContent=t};if(!v.duration){msg('Choose a video first.');return}
- if(VT.t1==null)VT.t1=0;VT.away=$('#vtFace').value==='1';VT.busy=true;$('#vtGo').disabled=true;v.pause();
- const pl=await vtLoad(msg);const tempo=+$('#vtTempo').value||120,N=Math.max(1,Math.min(96,+$('#vtN').value||8)),per=60/tempo;
+ VT.away=$('#vtFace').value==='1';VT.busy=true;$('#vtGo').disabled=true;v.pause();
+ try{const pl=await vtLoad(msg);
  const W=Math.min(720,v.videoWidth),H=Math.round(W*v.videoHeight/v.videoWidth),cv=document.createElement('canvas');cv.width=W;cv.height=H;
- const t0=Math.max(0,VT.t1-per*.5),t1=Math.min(v.duration-.01,VT.t1+per*N+.05),dt=Math.min(1/15,per/6);VT.S=[];VT.meta={W,H,tempo,per,N};
- let ts=0;for(let t=t0;t<=t1;t+=dt){await vtSeek(v,t);const g=vtGrey(v,cv);ts=Math.max(ts+1,Math.round(t*1000));let res;try{res=pl.detectForVideo(cv,ts)}catch(e){res=null}
-  const f=res?vtFrame(res,g,W,H):null;VT.S.push({t,f});vtDraw();msg(`Tracking: ${Math.round((t-t0)/(t1-t0)*100)}%`);await new Promise(r=>setTimeout(r,0))}
+ // the room: what each spot looks like most of the time (the middle of 31 frames from across the video)
+ // He is left out of each of those frames (his body, and around his hands as far as a rifle reaches), so a spot where
+ // he usually stands is not taken for the room; a spot he always covers is not learned at all.
+ msg('Learning the room…');const K=31,fr=[],mk=[],BS=8,BW=Math.ceil(W/BS),BH=Math.ceil(H/BS);let ts=0;
+ for(let k=0;k<K;k++){const t=v.duration*(k+.5)/K;await vtSeek(v,t);fr.push(Uint8Array.from(vtGrey(v,cv)));ts=Math.max(ts+1,Math.round(t*1000));let res=null;try{res=pl.detectForVideo(cv,ts)}catch(e){}
+  const m=new Uint8Array(BW*BH),lm=res&&res.landmarks&&res.landmarks[0];
+  if(lm){const P=lm.map(q=>[q.x*W,q.y*H]),gp=Math.max(...[27,28,29,30,31,32].map(i=>P[i][1])),shPx=Math.max(20,gp-(P[11][1]+P[12][1])/2),lw=.2*shPx,rr=RL*shPx/1.82;
+   const sg=[...VTLIMB,[11,12],[23,24],[11,24],[12,23],[0,11],[0,12],[27,31],[28,32]].map(([a,b])=>[P[a],P[b]]);
+   for(let by=0;by<BH;by++)for(let bx=0;bx<BW;bx++){const x=(bx+.5)*BS,y=(by+.5)*BS;let on=false;
+    for(const h of[15,16])if(Math.hypot(x-P[h][0],y-P[h][1])<rr){on=true;break}
+    if(!on)for(const[A,B]of sg){const dx=B[0]-A[0],dy=B[1]-A[1],L2=dx*dx+dy*dy||1,t=clamp(((x-A[0])*dx+(y-A[1])*dy)/L2,0,1);if(Math.hypot(x-A[0]-dx*t,y-A[1]-dy*t)<lw){on=true;break}}
+    if(!on&&Math.hypot(x-P[0][0],y-P[0][1])<lw*1.6)on=true;m[by*BW+bx]=on?1:0}}
+  else m.fill(1);mk.push(m)}
+ const bg=new Float32Array(W*H),col=new Uint8Array(K);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,b=((y/BS)|0)*BW+((x/BS)|0);let n=0;for(let k=0;k<K;k++)if(!mk[k][b])col[n++]=fr[k][i];
+  if(n<5){for(let k=0;k<K;k++)col[k]=fr[k][i];col.sort();bg[i]=col[K>>1];continue}const c=col.subarray(0,n).sort();bg[i]=c[n>>1]}   // never seen empty: what is there most of the timeVT.bg=bg;VT.bgW=W;fr.length=0;
+ // the whole video, about 15 frames a second (fewer for a long one)
+ const dt=Math.max(1/15,v.duration/1200);VT.S=[];VT.meta={W,H};
+ // its own clock, after the room's frames: the tracker smooths by time, so it must see the real spacing between frames
+ const t0ms=ts+2000;for(let t=0;t<=v.duration-.02;t+=dt){await vtSeek(v,t);const g=vtGrey(v,cv);ts=Math.max(ts+1,t0ms+Math.round(t*1000));let res;try{res=pl.detectForVideo(cv,ts)}catch(e){res=null}
+  const f=res?vtFrame(res,g,W,H):null;VT.S.push({t,f});vtDraw();msg(`Tracking: ${Math.round(t/v.duration*100)}%`);await new Promise(r=>setTimeout(r,0))}
+ VT.dt=dt;
  // his size: the steadiest shoulder height while he stands
- const hs=VT.S.filter(x=>x.f).map(x=>x.f.shH).sort((a,b)=>a-b);const s=hs.length?1.82/hs[hs.length>>1]:1;VT.meta.s=s;
- const keys=[];let prev=null;for(let h=0;h<=N*2;h++){const tt=VT.t1+h*per/2;const near=VT.S.filter(x=>x.f&&Math.abs(x.t-tt)<=dt*1.6);
-  let k=null;const cand=near.map(x=>vtKey(x.f,s,prev)).filter(Boolean);if(cand.length){const std=cand.filter(c=>c.std);
+ const hs=VT.S.filter(x=>x.f).map(x=>x.f.shH).sort((a,b)=>a-b);VT.meta.s=hs.length?1.82/hs[hs.length>>1]:1;
+ }finally{VT.busy=false;$('#vtGo').disabled=false}
+ if(!VT.S.some(x=>x.f)){msg('He could not be found in the video. Film the whole Marine, from the front, in good light.');return}
+ if(VT.t1==null){const b=vtFeet();if(b){$('#vtTempo').value=b.tempo;VT.t1=b.first;$('#vtT1').textContent=b.first.toFixed(2)+' s'}else VT.t1=0}
+ vtKeys(true)}
+// the half-count keys from the tracked frames, for the tempo, count 1 and counts as they are set now
+function vtKeys(say){const v=$('#vtVid'),msg=t=>{$('#vtMsg').textContent=t};if(!VT.S.length||!VT.meta||!VT.meta.s)return;
+ const tempo=clamp(+$('#vtTempo').value||120,30,240),per=60/tempo,t1=VT.t1||0;
+ // never past the end of the video
+ const fit=Math.max(1,Math.floor((v.duration-t1)/per+1e-6));let N=Math.max(1,Math.min(96,+$('#vtN').value||fit));if(N>fit)N=fit;$('#vtN').value=N;
+ Object.assign(VT.meta,{tempo,per,N});const s=VT.meta.s,dt=VT.dt||1/15;
+ const keys=[];let prev=null;for(let h=0;h<=N*2;h++){const tt=t1+h*per/2;if(tt>v.duration)break;const near=VT.S.filter(x=>x.f&&Math.abs(x.t-tt)<=Math.max(dt*1.6,per*.12));
+  let k=null;const cand=near.map(x=>{const c=vtKey(x.f,s,prev);return c&&{...c,dtt:Math.abs(x.t-tt)}}).filter(Boolean);if(cand.length){const std=cand.filter(c=>c.std);
    if(std.length>=Math.ceil(cand.length/2)){const cnt={};for(const c of std)cnt[c.std]=(cnt[c.std]||0)+1;const sk=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];k={...tplKey(sk,h/2),std:sk}}
-   else{const c=cand.sort((a,b)=>a.e-b.e)[cand.length>>1]||cand[0];k={...c,t:h/2}}}
+   else{const own=cand.filter(c=>!c.std).sort((a,b)=>a.dtt-b.dtt);const c=own[0];k={...c,t:h/2};delete k.dtt}}
   keys.push({h,t:tt,k});if(k)prev=k}
- VT.keys=keys;VT.busy=false;$('#vtGo').disabled=false;vtCells();const ok=keys.filter(x=>x.k).length,sn=keys.filter(x=>x.k&&x.k.std).length;
- $('#vtMake').disabled=!ok;msg(ok?`${sn} of ${keys.length} half counts match a standard position`+(ok-sn?`, ${ok-sn} ${ok-sn===1?'is':'are'} his own`:'')+(keys.length-ok?`, and ${keys.length-ok} ${keys.length-ok===1?'is':'are'} left for the builder to fill in between`:'')+'. Tap a count to see that frame, then press Make the movement.':'He could not be found in the video. Film the whole Marine, from the front, in good light.')}
+ VT.keys=keys;vtCells();vtDraw();const ok=keys.filter(x=>x.k).length,sn=keys.filter(x=>x.k&&x.k.std).length;
+ $('#vtMake').disabled=!ok;if(say!==false)msg(ok?`${sn} of ${keys.length} half counts match a standard position`+(ok-sn?`, ${ok-sn} ${ok-sn===1?'is':'are'} his own`:'')+(keys.length-ok?`, and ${keys.length-ok} ${keys.length-ok===1?'is':'are'} left for the builder to fill in between`:'')+'. Tap a count to see that frame. Change the tempo or count 1 and the counts update; then press Make the movement.':'No counts could be read. Check the tempo and count 1.')}
+// the counts from his feet: a knee lift is easy to see, and the count is where that foot comes down
+function vtFeet(){const S=VT.S.filter(x=>x.f);if(S.length<20)return null;const T=S.map(x=>x.t),L=S.map(x=>{const P=x.f.P;return Math.abs(P[27][1]-P[28][1])/Math.max(20,x.f.shPx)});
+ const pk=[];for(let i=1;i<L.length-1;i++)if(L[i]>.1&&L[i]>=L[i-1]&&L[i]>=L[i+1]&&(!pk.length||T[i]-T[pk[pk.length-1]]>.25))pk.push(i);
+ if(pk.length<3)return null;
+ // where each lifted foot is down again
+ const dn=pk.map(i=>{let j=i;while(j<L.length-1&&L[j]>L[i]*.3)j++;return T[j]});
+ const iv=[];for(let i=1;i<dn.length;i++)iv.push(dn[i]-dn[i-1]);const sv=[...iv].sort((a,b)=>a-b),base=sv[Math.floor(sv.length*.25)];if(!(base>.2))return null;
+ // a pause of two or three counts is still on the beat: number each one on the grid, then fit a straight line
+ const B=[[0,dn[0]]];for(let i=1;i<dn.length;i++)B.push([B[i-1][0]+Math.max(1,Math.round(iv[i-1]/base)),dn[i]]);
+ const m=B.length,sx=B.reduce((a,b)=>a+b[0],0),sy=B.reduce((a,b)=>a+b[1],0),sxx=B.reduce((a,b)=>a+b[0]*b[0],0),sxy=B.reduce((a,b)=>a+b[0]*b[1],0),sl=(m*sxy-sx*sy)/(m*sxx-sx*sx)||base,ic=(sy-sl*sx)/m;
+ const tempo=Math.round(60/sl);if(tempo<30||tempo>240)return null;let first=ic;while(first-sl>=0&&first-sl>T[0])first-=sl;
+ return{tempo,first:+Math.max(0,first).toFixed(2),n:dn.length}}
 const VTN={att:'Att',port:'Port',rs:'R sh',ls:'L sh',pres:'Pres',prest:'At ease',insp:'Insp',trail:'Trail'};
 function vtCells(){const c=$('#vtCells');c.innerHTML=(VT.keys||[]).map(x=>`<button data-t="${x.t.toFixed(3)}" class="${x.k?x.k.std?'std':'own':'none'}"><b>${x.h%2?'&':x.h/2+1}</b><small>${x.k?x.k.std?VTN[x.k.std]:'Own':'—'}</small></button>`).join('')}
 function vtMake(){if(!VT.keys)return;const ks=VT.keys.filter(x=>x.k).map(x=>{const k=JSON.parse(JSON.stringify(x.k));delete k.std;delete k.e;delete k.near;k.sp=k.sp||{ax:'side',n:0};k.t=x.h/2;
