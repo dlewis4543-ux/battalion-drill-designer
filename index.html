@@ -10233,17 +10233,19 @@ function vtSmooth(){const S=VT.S.filter(x=>x.f),ang=r=>Math.atan2(r.B[1]-r.A[1],
    // match the ends the way round that moves least
    const same=Math.hypot(ra.A[0]-rb.A[0],ra.A[1]-rb.A[1])+Math.hypot(ra.B[0]-rb.B[0],ra.B[1]-rb.B[1]),swp=Math.hypot(ra.A[0]-rb.B[0],ra.A[1]-rb.B[1])+Math.hypot(ra.B[0]-rb.A[0],ra.B[1]-rb.A[1]);if(same<=swp){A2=rb.A;B2=rb.B}
    for(let k=i;k<j;k++){const u=(S[k].t-a.t)/(b.t-a.t),L=(p,q)=>[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u],A=L(ra.A,A2),B=L(ra.B,B2);
-    S[k].f.rcol={col:true,fill:1,n:0,A,B,flip:null,eA:0,eB:0,th:(Math.atan2(B[1]-A[1],B[0]-A[0])+Math.PI)%Math.PI,len:Math.hypot(B[0]-A[0],B[1]-A[1])}}}
+    S[k].f.rcol={col:true,fill:1,n:0,A,B,flip:null,eA:0,eB:0,exA:ra.exA,exB:ra.exB,exSt:ra.exSt,th:(Math.atan2(B[1]-A[1],B[0]-A[0])+Math.PI)%Math.PI,len:Math.hypot(B[0]-A[0],B[1]-A[1])}}}
   i=j}}
 function vtRifleCol(g,W,H,P,vis,shPx){const cm=g.cm,pm=g.pm,bgOK=VT.bg&&VT.bgW===W;if(!cm&&!pm)return null;const fr=.12*shPx,hr=.035*shPx,reach=RL*shPx/1.82*1.05,pts=[];
  const step=W>400?2:1;for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){const i=y*W+x;
   // the rifle's colour; or, whatever its colour, something that is neither the room nor him
-  const out=pm&&bgOK&&VT.bgK[i]&&!pm[i]&&Math.abs(g[i]-VT.bg[i])>=VT.bgT*1.6;if(!(cm&&cm[i])&&!out)continue;
+  const out=pm&&bgOK&&VT.bgK[i]&&!pm[i]&&Math.abs(g[i]-VT.bg[i])>=Math.max(VT.bgT*1.6,VT.bgS?VT.bgS[i]*1.5:0);if(!(cm&&cm[i])&&!out)continue;
+  if(!out&&cm[i]===2&&pm&&pm[i])continue;
   if(!out&&cm[i]===2&&(Math.hypot(x-P[0][0],y-P[0][1])<fr||Math.hypot(x-P[15][0],y-P[15][1])<.1*shPx||Math.hypot(x-P[16][0],y-P[16][1])<.1*shPx))continue;
   // within a rifle's reach of a hand (a toss, out of reach, is for later)
   if(Math.hypot(x-P[15][0],y-P[15][1])>reach&&Math.hypot(x-P[16][0],y-P[16][1])>reach)continue;if(Math.hypot(x-P[15][0],y-P[15][1])<hr||Math.hypot(x-P[16][0],y-P[16][1])<hr)continue;
-  if(!out&&bgOK&&Math.abs(g[i]-VT.bg[i])<VT.bgT)continue;pts.push([x,y,out?0:1])}
- if(pts.length<VT.colMin)return null;
+  if(!out&&bgOK&&VT.bgK[i]!==3&&Math.abs(g[i]-VT.bg[i])<VT.bgT)continue;pts.push([x,y,out?0:1])}
+ const why=w=>{if(VT.dbgW)VT.dbgW[w]=(VT.dbgW[w]||0)+1;return null};if(VT.dbgW&&VT.dbgAt!=null&&!VT.dbgP&&Math.abs(VT.curT-VT.dbgAt)<.04)VT.dbgP={pts:pts.map(q=>q.slice()),P:P.map(q=>q.slice()),pm:pm?Array.from(pm):null,g:Array.from(g,v=>Math.round(v)),bg:VT.bg?Array.from(VT.bg,v=>Math.round(v)):null,bgK:VT.bgK?Array.from(VT.bgK):null,cm:cm?Array.from(cm):null,bgT:VT.bgT,reach};
+ if(pts.length<VT.colMin)return why('few points');
  // keep it quick: at most 1500 points
  let Q=pts;if(Q.length>1500){Q=[];const k=pts.length/1500;for(let i=0;i<1500;i++)Q.push(pts[Math.floor(i*k)])}
  const tol=Math.max(3,.022*shPx),gapMax=.12*shPx;let best=null,seed=12345;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
@@ -10257,7 +10259,7 @@ function vtRifleCol(g,W,H,P,vis,shPx){const cm=g.cm,pm=g.pm,bgOK=VT.bg&&VT.bgW==
   // the rifle a moment ago: a line that carries it on is likelier than one that jumps
   let sc=bs;const pv=VT.prevR;if(pv){const pa=Math.atan2(pv.B[1]-pv.A[1],pv.B[0]-pv.A[0]),da=Math.abs(Math.atan2(uy,ux)-pa)%Math.PI,dd=Math.min(da,Math.PI-da),pm2=[(pv.A[0]+pv.B[0])/2,(pv.A[1]+pv.B[1])/2],md=Math.abs((pm2[0]-a[0])*uy-(pm2[1]-a[1])*ux);if(dd<.3&&md<.08*RL*shPx/1.82)sc*=1.35}
   if(!best||sc>best.sc)best={n:bs,sc,a,ux,uy,lo:bl,hi:bh}}
- if(!best||best.n<VT.colMin/2||best.hi-best.lo<.12*shPx)return null;
+ if(!best||best.n<VT.colMin/2||best.hi-best.lo<.12*shPx)return why('no line');
  // refine: the straight line through that run, and how wide it is at each end (the butt is the wide end)
  const run=Q.filter(q=>{const qx=q[0]-best.a[0],qy=q[1]-best.a[1],t=qx*best.ux+qy*best.uy;return Math.abs(qx*best.uy-qy*best.ux)<tol*1.5&&t>=best.lo-2&&t<=best.hi+2});
  let mx=0,my=0;for(const q of run){mx+=q[0];my+=q[1]}mx/=run.length;my/=run.length;let sxx=0,sxy=0,syy=0;for(const q of run){const x=q[0]-mx,y=q[1]-my;sxx+=x*x;sxy+=x*y;syy+=y*y}
@@ -10271,9 +10273,9 @@ function vtRifleCol(g,W,H,P,vis,shPx){const cm=g.cm,pm=g.pm,bgOK=VT.bg&&VT.bgW==
  const kp=shPx/1.82,wP=Math.max(1.5,.018*kp),stp=Math.max(2,wP),maxE=.5*RL*kp;
  const ext=(E,dx,dy)=>{let last=0,gap=0;for(let t=stp;t<=maxE;t+=stp){const x=E[0]+dx*t,y=E[1]+dy*t;if(x<1||y<1||x>W-2||y>H-2)break;const v=vtFg(g,W,H,x,y)?vtRidge(g,W,H,x,y,-dy,dx,dx,dy,wP):0;if(v>8){last=t;gap=0}else if(++gap>3)break}return last};
  // too short to be a rifle's wood: a patch of the same colour
- if(L<.25*RL*kp)return null;
+ if(L<.25*RL*kp)return why('too short');
  // he holds it: a hand on it, or close to an end of the wood (a hand on the barrel)
- const segD=h=>{const t=clamp((h[0]-A[0])*ux+(h[1]-A[1])*uy,0,L);return Math.hypot(h[0]-A[0]-ux*t,h[1]-A[1]-uy*t)};if(Math.min(segD(P[15]),segD(P[16]))>.2*RL*kp)return null;
+ const segD=h=>{const t=clamp((h[0]-A[0])*ux+(h[1]-A[1])*uy,0,L);return Math.hypot(h[0]-A[0]-ux*t,h[1]-A[1]-uy*t)};if(Math.min(segD(P[15]),segD(P[16]))>.2*RL*kp)return why('not in hand');
  const eA=ext(A,-ux,-uy),eB=ext(B,ux,uy);
  const fc=run.reduce((s,q)=>s+q[2],0)/run.length;
  // each end, as far as it shows: is it out against the room (its tip seen plainly), or lost against him?
@@ -10404,11 +10406,20 @@ function vtKeyCol(f,s,prev,rh,lh,wd){const r=f.rcol,k0=s/f.s0,kp=f.shPx/1.82;
  if(!buttA){[A,B]=[B,A]}const ux=(B[0]-A[0])/L0,uy=(B[1]-A[1])/L0;
  // the butt is often lost against him (dark tape, a dark stock, his own dark clothes) while the muzzle stands out:
  // when the muzzle's tip is seen plainly, the butt is a rifle's length back from it, not where the wood ends
- const Lpx=VT.rlen?VT.rlen*f.shPx:RL*kp;let fromTip=false;{const Mt=buttA?r.TB:r.TA,mFree=buttA?r.freeB:r.freeA,mMetal=(buttA?r.eB:r.eA)>.05*RL*kp;
+ const Lpx=VT.rlen?VT.rlen*f.shPx:RL*kp;let fromTip=false,qX=null;
+ if(r.exA&&!r.man){
+  // the rifle's whole length laid over the part seen: it may run on past either end, but not where the room is plainly
+  // empty. Shorter than its length only if it cannot go on either way (then it points partly toward the camera)
+  const Tb=buttA?(r.TA||r.A):(r.TB||r.B),Tm=buttA?(r.TB||r.B):(r.TA||r.A),exb=buttA?r.exA:r.exB,exm=buttA?r.exB:r.exA,st=r.exSt,
+   span=Math.max(1,(Tm[0]-Tb[0])*ux+(Tm[1]-Tb[1])*uy),cnt=(ex,d)=>{let c=0;for(let j=0;j<ex.length&&(j+.5)*st<d;j++)if(ex[j]===1)c++;return c};
+  let best=null;for(const T of[Lpx,Lpx*.9,Lpx*.8]){const need=T-span;if(need<0)continue;
+   for(let k=0;k<=12;k++){const a=need*k/12,c=cnt(exb,a)+cnt(exm,need-a)+(Lpx-T)/st*.6+(k===0?-.01:0);if(!best||c<best.c)best={c,a,T}}}
+  if(best){A=[Tb[0]-ux*best.a,Tb[1]-uy*best.a];qX=best.T/Lpx;fromTip=true}else{A=Tb;qX=1;fromTip=true}}
+ else{const Mt=buttA?r.TB:r.TA,mFree=buttA?r.freeB:r.freeA,mMetal=(buttA?r.eB:r.eA)>.05*RL*kp;
   if(Mt&&(mFree||mMetal)){const span=(Mt[0]-A[0])*ux+(Mt[1]-A[1])*uy;if(span>.3*Lpx&&span<Lpx*.97){A=[Mt[0]-ux*Lpx,Mt[1]-uy*Lpx];fromTip=true}}}
  // the wood is about seven tenths of the rifle; seen shorter, the rifle points partly toward the camera
  // only the wood seen (its colour): the rifle runs on past it; the whole rifle seen: as long as it looks, shorter when it points at the camera
- const seen=L0+Math.max(r.eA,r.eB),woodOnly=r.fc==null||r.fc>.75,q=fromTip||woodOnly?1:clamp(seen/Lpx,.8,1),   // part of it hidden: taken as across him, not toward the camera
+ const seen=L0+Math.max(r.eA,r.eB),woodOnly=r.fc==null||r.fc>.75,q=qX!=null?qX:fromTip||woodOnly?1:clamp(seen/Lpx,.8,1),   // part of it hidden: taken as across him, not toward the camera
  Mp=[A[0]+ux*Lpx*q,A[1]+uy*Lpx*q],dz=Math.sqrt(Math.max(0,1-q*q))*RL;
  const grip=V.len(V.s(rh,lh))<.1?rh:(Math.hypot(f.P[16][0]-A[0]-ux*L0*.3,f.P[16][1]-A[1]-uy*L0*.3)<Math.hypot(f.P[15][0]-A[0]-ux*L0*.3,f.P[15][1]-A[1]-uy*L0*.3)?rh:lh),z=clamp(grip[2],-.2,.6);
  const b0=V.m(f.fromPx(A,z/k0),k0),m0=V.m(f.fromPx(Mp,(z+dz)/k0),k0);   // the muzzle at its own nearness, so it lands where it was seen
@@ -10486,26 +10497,40 @@ async function vtTrack(){if(VT.busy)return;const v=$('#vtVid'),msg=t=>{$('#vtMsg
  // the room: what each spot looks like most of the time (the middle of 31 frames from across the video)
  // He is left out of each of those frames (his body, and around his hands as far as a rifle reaches), so a spot where
  // he usually stands is not taken for the room; a spot he always covers is not learned at all.
- msg('Learning the room…');const K=31,fr=[],mk=[],BS=8,BW=Math.ceil(W/BS),BH=Math.ceil(H/BS);let ts=0;
- for(let k=0;k<K;k++){const t=v.duration*(k+.5)/K;await vtSeek(v,t);fr.push(Uint8Array.from(vtGrey(v,cv)));ts=Math.max(ts+1,Math.round(t*1000));let res=null;try{res=pl.detectForVideo(cv,ts)}catch(e){}vtFreeMasks(res);
-  const m=new Uint8Array(BW*BH),lm=res&&res.landmarks&&res.landmarks[0];
+ msg('Learning the room…');const K=31,fr=[],mk=[],mk2=[],BS=8,BW=Math.ceil(W/BS),BH=Math.ceil(H/BS);let ts=0;
+ for(let k=0;k<K;k++){const t=v.duration*(k+.5)/K;await vtSeek(v,t);fr.push(Uint8Array.from(vtGrey(v,cv)));ts=Math.max(ts+1,Math.round(t*1000));let res=null;try{res=pl.detectForVideo(cv,ts)}catch(e){}const pmR=vtPerson(res,W,H);vtFreeMasks(res);
+  const m=new Uint8Array(BW*BH),m2=new Uint8Array(BW*BH).fill(1),lm=res&&res.landmarks&&res.landmarks[0];
   if(lm){const P=lm.map(q=>[q.x*W,q.y*H]),gp=Math.max(...[27,28,29,30,31,32].map(i=>P[i][1])),shPx=Math.max(20,gp-(P[11][1]+P[12][1])/2),lw=.2*shPx,rr=RL*shPx/1.82;
    const sg=[...VTLIMB,[11,12],[23,24],[11,24],[12,23],[0,11],[0,12],[27,31],[28,32]].map(([a,b])=>[P[a],P[b]]);
    for(let by=0;by<BH;by++)for(let bx=0;bx<BW;bx++){const x=(bx+.5)*BS,y=(by+.5)*BS;let on=false;
-    for(const h of[15,16])if(Math.hypot(x-P[h][0],y-P[h][1])<rr){on=true;break}
-    if(!on)for(const[A,B]of sg){const dx=B[0]-A[0],dy=B[1]-A[1],L2=dx*dx+dy*dy||1,t=clamp(((x-A[0])*dx+(y-A[1])*dy)/L2,0,1);if(Math.hypot(x-A[0]-dx*t,y-A[1]-dy*t)<lw){on=true;break}}
-    if(!on&&Math.hypot(x-P[0][0],y-P[0][1])<lw*1.6)on=true;m[by*BW+bx]=on?1:0}}
-  else m.fill(1);mk.push(m)}
- const bg=new Float32Array(W*H),bgK=new Uint8Array(W*H),col=new Uint8Array(K);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,b=((y/BS)|0)*BW+((x/BS)|0);let n=0;for(let k=0;k<K;k++)if(!mk[k][b])col[n++]=fr[k][i];
-  if(n<5){for(let k=0;k<K;k++)col[k]=fr[k][i];col.sort();bg[i]=col[K>>1];continue}const c=col.subarray(0,n).sort();bg[i]=c[n>>1];bgK[i]=1}   // never seen empty: what is there most of the time
+    // his own outline, where the tracker gives it; else around his hands as far as a rifle reaches. The rifle itself
+    // moves from frame to frame, so the middle of the frames leaves it out
+    // two ways: his outline alone, and also around his hands as far as a rifle reaches (safer, where it leaves enough)
+    if(pmR){for(let yy=by*BS;yy<Math.min(H,(by+1)*BS)&&!on;yy+=2)for(let xx=bx*BS;xx<Math.min(W,(bx+1)*BS);xx+=2)if(pmR[yy*W+xx]){on=true;break}}
+    if(pmR&&!on)m2[by*BW+bx]=0;
+    if(!on)for(const h of[15,16])if(Math.hypot(x-P[h][0],y-P[h][1])<rr){on=true;break}
+    if(!on&&!pmR)for(const[A,B]of sg){const dx=B[0]-A[0],dy=B[1]-A[1],L2=dx*dx+dy*dy||1,t=clamp(((x-A[0])*dx+(y-A[1])*dy)/L2,0,1);if(Math.hypot(x-A[0]-dx*t,y-A[1]-dy*t)<lw){on=true;break}}
+    if(!on&&!pmR&&Math.hypot(x-P[0][0],y-P[0][1])<lw*1.6)on=true;m[by*BW+bx]=on?1:0}}
+  else m.fill(1);mk.push(m);mk2.push(m2)}
+ let nU=0;const bg=new Float32Array(W*H),bgK=new Uint8Array(W*H),bgS=new Uint8Array(W*H),col=new Uint8Array(K);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,b=((y/BS)|0)*BW+((x/BS)|0);let n=0;for(let k=0;k<K;k++)if(!mk[k][b])col[n++]=fr[k][i];
+  let lv=1;if(n<5){nU++;n=0;lv=3;for(let k=0;k<K;k++)if(!mk2[k][b])col[n++]=fr[k][i]}
+  if(n<5){for(let k=0;k<K;k++)col[k]=fr[k][i];col.sort();bg[i]=col[K>>1];continue}const c=col.subarray(0,n).sort();bg[i]=c[n>>1];bgK[i]=lv;bgS[i]=Math.min(255,(c[Math.min(n-1,Math.round(n*.8))]-c[Math.round(n*.2)]))}   // never seen empty: what is there most of the time
+ // where something always stood in front of the room (the rifle held in one place, say), the room behind it is filled in
+ // from the room on either side, if the two sides agree: sky, a wall or grass go on behind a thin rifle. Across or
+ // down, whichever agrees better
+ {const D=Math.round(W/10),fk=new Float32Array(W*H).fill(1e9),fv=new Float32Array(W*H);
+  const run=(n,len,at)=>{let last=-1;for(let j=0;j<=len;j++){const i=j<len?at(j):-1;if(j<len&&!bgK[i])continue;
+   if(last>=0&&j<len&&j-last>1&&j-last<=D){const a=bg[at(last)],b=bg[i],e=Math.abs(a-b);if(e<12)for(let q=last+1;q<j;q++){const u=at(q);if(e<fk[u]){fk[u]=e;fv[u]=a+(b-a)*(q-last)/(j-last)}}}if(j<len)last=j}};
+  for(let y=0;y<H;y++)run(0,W,j=>y*W+j);for(let x=0;x<W;x++)run(0,H,j=>j*W+x);
+  for(let i=0;i<W*H;i++)if(!bgK[i]&&fk[i]<1e9){bg[i]=fv[i];bgK[i]=2}}
  // a camera that moved: the room does not stay put, so it is not used (the rifle is then found by its colour, his
  // outline and its own movement)
  {let d=0,n=0;for(let k=0;k<K;k+=3)for(let i=0;i<W*H;i+=97){if(mk[k][((Math.floor(i/W)/BS)|0)*BW+(((i%W)/BS)|0)])continue;d+=Math.abs(fr[k][i]-bg[i]);n++}VT.bgErr=n?d/n:0}
- VT.bg=VT.bgErr<14?bg:null;VT.bgK=bgK;VT.bgW=W;fr.length=0;
+ VT.bg=VT.bgErr<14?bg:null;VT.bgK=bgK;VT.bgS=bgS;VT.bgW=W;VT.bgUnk=nU/(W*H);fr.length=0;
  // the whole video, about 15 frames a second (fewer for a long one)
  const dt=Math.max(1/15,v.duration/1200);VT.S=[];VT.meta={W,H};
  // its own clock, after the room's frames: the tracker smooths by time, so it must see the real spacing between frames
- VT.prevR=null;let trk=null,dis=0;const t0ms=ts+2000;for(let t=0;t<=v.duration-.02;t+=dt){await vtSeek(v,t);const g=vtGrey(v,cv);ts=Math.max(ts+1,t0ms+Math.round(t*1000));let res;try{res=pl.detectForVideo(cv,ts)}catch(e){res=null}g.pm=vtPerson(res,W,H);vtFreeMasks(res);
+ VT.prevR=null;let trk=null,dis=0;const t0ms=ts+2000;for(let t=0;t<=v.duration-.02;t+=dt){await vtSeek(v,t);VT.curT=t;const g=vtGrey(v,cv);ts=Math.max(ts+1,t0ms+Math.round(t*1000));let res;try{res=pl.detectForVideo(cv,ts)}catch(e){res=null}g.pm=vtPerson(res,W,H);vtFreeMasks(res);
   const f=res?vtFrame(res,g,W,H):null;
   {const Pyr=vtPyr(g,W,H),fo=vtFollow(trk,Pyr,W,H),mark=(VT.marks||[]).find(m=>Math.abs(m.t-t)<=dt*.6);let use=null,how='';
    if(f){const kp=f.shPx/1.82,near=r=>{const ux=r.B[0]-r.A[0],uy=r.B[1]-r.A[1],L=Math.hypot(ux,uy)||1;return Math.min(...[15,16].map(h=>{const tt=clamp(((f.P[h][0]-r.A[0])*ux+(f.P[h][1]-r.A[1])*uy)/L,0,L);return Math.hypot(f.P[h][0]-r.A[0]-ux/L*tt,f.P[h][1]-r.A[1]-uy/L*tt)}))<.25*RL*kp};
@@ -10516,6 +10541,19 @@ async function vtTrack(){if(VT.busy)return;const v=$('#vtVid'),msg=t=>{$('#vtMsg
      // the finder keeps seeing it elsewhere: after a few frames, believe the finder
      if(f.rcol&&++dis>=4){use=f.rcol;how='seen';dis=0}}
     else if(f.rcol){use=f.rcol;how='seen';dis=0}
+    // followed or marked: no metal measured, so each end is where it was seen; which end shows against the room (not him)
+    // tells the hidden end from the seen one
+    if(use&&!use.TA){const pm=g.pm,L=Math.hypot(use.B[0]-use.A[0],use.B[1]-use.A[1])||1,ux=(use.B[0]-use.A[0])/L,uy=(use.B[1]-use.A[1])/L,
+      fr=(x,y)=>{x=Math.round(x);y=Math.round(y);return !!pm&&x>=0&&y>=0&&x<W&&y<H&&!pm[y*W+x]};
+     use.TA=use.A;use.TB=use.B;use.freeA=fr(use.A[0]+ux*2,use.A[1]+uy*2);use.freeB=fr(use.B[0]-ux*2,use.B[1]-uy*2)}
+    // beyond each seen end: is the room plainly empty there (so the rifle does not go on that way), or hidden behind
+    // him, or off the picture? 16 steps out to a rifle's length
+    if(use){const pm=g.pm,bgOK=VT.bg&&VT.bgW===W,E0=use.TA||use.A,E1=use.TB||use.B,L=Math.hypot(E1[0]-E0[0],E1[1]-E0[1])||1,ux=(E1[0]-E0[0])/L,uy=(E1[1]-E0[1])/L,st=RL*kp/16;
+     const prof=(E,dx,dy)=>{const o=[];for(let j=1;j<=16;j++){const x=Math.round(E[0]+dx*st*j),y=Math.round(E[1]+dy*st*j);if(x<0||y<0||x>=W||y>=H){o.push(2);continue}
+       let emp=0,n=0;for(const[ox,oy]of[[0,0],[-uy*2,ux*2],[uy*2,-ux*2]]){const xx=Math.round(x+ox),yy=Math.round(y+oy);if(xx<0||yy<0||xx>=W||yy>=H)continue;const i=yy*W+xx;n++;
+        if(bgOK&&VT.bgK[i]&&!(pm&&pm[i])&&Math.abs(g[i]-VT.bg[i])<Math.max(VT.bgT,VT.bgS?VT.bgS[i]*1.5:0))emp++}
+       o.push(n&&emp===n?1:0)}return o};
+     use.exA=prof(E0,-ux,-uy);use.exB=prof(E1,ux,uy);use.exSt=st}
     f.rcol=use;if(use){use.len=Math.hypot(use.B[0]-use.A[0],use.B[1]-use.A[1]);use.th=(Math.atan2(use.B[1]-use.A[1],use.B[0]-use.A[0])+Math.PI)%Math.PI}VT.prevR=use}
    if(f&&f.rcol){const pts=how==='followed'&&fo.pts.length>=8?fo.pts:vtSeed(g,W,H,f.rcol.A,f.rcol.B,f.P,f.shPx);trk=pts.length>=4?{pyr:Pyr,pts,A:f.rcol.A,B:f.rcol.B}:null}else trk=null}
   VT.S.push({t,f});vtDraw();msg(`Tracking: ${Math.round(t/v.duration*100)}%`);await new Promise(r=>setTimeout(r,0))}
