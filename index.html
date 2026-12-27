@@ -4820,7 +4820,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
   <div class="db hb">
     <div class="hv"><video id="hVid" controls playsinline preload="metadata" poster="data:image/jpeg;base64,/9j//gAQTGF2YzYwLjMxLjEwMgD/2wBDAAgMDA4MDhAQEBAQEBMSExQUFBMTExMUFBQVFRUZGRkVFRUUFBUVGBgZGRscGxoaGRocHB4eHiQkIiIqKiszMz7/xABeAAEBAQEBAQAAAAAAAAAAAAAABAUCAwcBAQEBAAAAAAAAAAAAAAAAAAABAhAAAgIBAwUBAAAAAAAAAAAAAAECEQMhcRIEYhRhkTIRAQAAAAAAAAAAAAAAAAAAAAD/wAARCAASACADASIAAhEAAxEA/9oADAMBAAIRAxEAPwD4y+nksUclqpNqr109EtM0YZ3CPHjF7pHXkdkPiNjLpgtyTU3+UttCagPYAEAAAf/Z"><track kind="captions" srclang="en" label="English" default></video>
      <p id="hMsg" class="mute" hidden></p></div>
-    <div class="hside"><h3>Chapters</h3><div id="hCh"><button data-t="0"><b>0:00</b> Welcome</button><button data-t="55"><b>0:55</b> Play a show</button><button data-t="70"><b>1:10</b> 3D views</button><button data-t="95"><b>1:35</b> Write a drill</button><button data-t="128"><b>2:08</b> Formation tools</button><button data-t="153"><b>2:33</b> Battalion</button><button data-t="167"><b>2:47</b> Maps</button><button data-t="182"><b>3:02</b> Build a real place</button><button data-t="238"><b>3:58</b> Roster and dot sheets</button><button data-t="251"><b>4:11</b> Get the app</button><button data-t="264"><b>4:24</b> Rifle movement from a video</button><button data-t="364"><b>6:04</b> Command menu</button><button data-t="377"><b>6:17</b> iPhone and iPad</button><button data-t="400"><b>6:40</b> Phone controls</button><button data-t="448"><b>7:28</b> Map on the phone</button></div>
+    <div class="hside"><h3>Chapters</h3><div id="hCh"><button data-t="0"><b>0:00</b> Welcome</button><button data-t="55"><b>0:55</b> Play a show</button><button data-t="70"><b>1:10</b> 3D views</button><button data-t="95"><b>1:35</b> Write a drill</button><button data-t="128"><b>2:08</b> Formation tools</button><button data-t="153"><b>2:33</b> Battalion</button><button data-t="167"><b>2:47</b> Maps</button><button data-t="182"><b>3:02</b> Build a real place</button><button data-t="242"><b>4:02</b> Roster and dot sheets</button><button data-t="255"><b>4:15</b> Get the app</button><button data-t="268"><b>4:28</b> Rifle movement from a video</button><button data-t="368"><b>6:08</b> Command menu</button><button data-t="381"><b>6:21</b> iPhone and iPad</button><button data-t="404"><b>6:44</b> Phone controls</button><button data-t="452"><b>7:32</b> Map on the phone</button></div>
      <p class="mute">A walkthrough with voiceover, about six minutes: on a computer, then on an iPhone or iPad. Captions are on; switch them off in the player.</p></div>
   </div>
 </dialog>
@@ -8627,7 +8627,7 @@ function drawFree(st){
  const eyeId=F3.eyes?[...sel][0]:null;
  for(const p of VP()){const q=st.pos[p.id];if(!q)continue;seen.add(p.id);let f=F3.figs.get(p.id);if(f&&f.role!==p.r){F3.scene.remove(f.g);f=null}if(!f){f=makeFig(p);F3.figs.set(p.id,f)}
   const h=khOf(q),lift=liftOf(st,q);
-  f.g.position.set(q.x,(q.el||0)+gEl(q.x,q.y),-q.y);f.g.rotation.y=Math.PI+q.f*Math.PI/180;f.body.scale.y=h;f.g.visible=p.id!==eyeId;
+  f.g.position.set(q.x,(q.el||0)+gEl(q.x,q.y),-q.y);f.g.rotation.y=Math.PI+q.f*Math.PI/180;f.body.scale.y=h;f.g.visible=p.id!==eyeId&&!((q.el||0)>=1&&!(S.field&&S.field.kind==='deck'));
   if(st.live)legsLive(f,q,st);else{legs(f,q.g,lift,0,st.t,false);ftApply(f,q)}
   if(q.a==='sit'&&!q.g){for(const hp of f.hips){const K=hp.userData.knee;hp.rotation.set(Math.PI/2,0,0);K.rotation.set(-Math.PI/2,0,0);if(hp.userData.ank)hp.userData.ank.rotation.set(0,0,0)}f.body.position.y=0;f.g.position.y-=.45*h}
   f.selR.visible=sel.has(p.id);
@@ -8655,7 +8655,7 @@ function drawFree(st){
  f3cam(st);F3.R.render(F3.scene,F3.cam);
  // labels on the 2D layer above the 3D view
  ctx.clearRect(0,0,W,H);
- if(ui.lab!=='off'){const v=new T3.Vector3(),boxes=[];for(const p of VP()){const q=st.pos[p.id];if(!q||p.id===eyeId)continue;const h=khOf(q);v.set(q.x,2.55*h+(q.el||0)+gEl(q.x,q.y),-q.y).project(F3.cam);if(v.z>1||v.z<-1)continue;
+ if(ui.lab!=='off'){const v=new T3.Vector3(),boxes=[];for(const p of VP()){const q=st.pos[p.id];if(!q||p.id===eyeId||((q.el||0)>=1&&!(S.field&&S.field.kind==='deck')))continue;const h=khOf(q);v.set(q.x,2.55*h+(q.el||0)+gEl(q.x,q.y),-q.y).project(F3.cam);if(v.z>1||v.z<-1)continue;
   const d=F3.cam.position.distanceTo(new T3.Vector3(q.x,1,-q.y));if(d>160)continue;const lx=(v.x+1)/2*W,ly=(1-v.y)/2*H;if(boxes.some(b=>Math.abs(b[0]-lx)<20&&Math.abs(b[1]-ly)<14))continue;boxes.push([lx,ly]);label(ui.lab==='id'?p.l:ainfo(q.a).s,lx,ly,d<25)}}
  if(eyeId){ctx.font='600 14px Barlow, sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillText(`Through ${L(eyeId)}'s eyes · drag to look around`,W/2,58)}
 }
