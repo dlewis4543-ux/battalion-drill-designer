@@ -4332,6 +4332,15 @@ dialog.drag{transition:none}
 kbd{font:600 12px/1 system-ui,sans-serif;border:1px solid currentColor;border-bottom-width:2px;border-radius:5px;padding:2px 5px;opacity:.8;margin-left:4px}
 #cmdF{display:flex;gap:14px;padding:9px 16px;border-top:1px solid var(--line2);font-size:12px;color:var(--mute)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+
+/* the movement list runs sideways on a phone: its small headings keep their width instead of spilling onto the next button */
+@media(max-width:760px){#mList .mlh{flex:none;align-self:center;margin:0 2px 0 10px;white-space:nowrap;line-height:1}}
+/* window headers on a phone: the title takes what room is left, the buttons stay side by side */
+@media(max-width:600px){.dh{gap:8px;padding:12px 14px}.dh h2{flex:1 1 auto;min-width:0;font-size:clamp(18px,5.6vw,24px);line-height:1.1}.dh .row{flex:none;flex-wrap:nowrap;gap:6px}.dh .row button,.dh>button{padding-left:12px;padding-right:12px}}
+/* the view bar (Top, Stand, Free cam, Clean, Multi-select...) slides sideways under a finger on a phone, with a fade where there is more */
+@media(max-width:760px){#stage .ov{pointer-events:auto;touch-action:pan-x;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;
+ -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+ #stage .ov.end{-webkit-mask-image:none;mask-image:none}#stage .ov>*{touch-action:pan-x;scroll-snap-align:start}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
@@ -11071,6 +11080,8 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 // the video box takes the video's own shape, so a phone video fills it instead of sitting small in a wide box
 for(const id of['vtVid','vtVid2'])$('#'+id).addEventListener('loadedmetadata',e=>{const v=e.target;if(v.videoWidth&&id==='vtVid')v.parentElement.style.aspectRatio=v.videoWidth+'/'+v.videoHeight});
+// the view bar: no fade at its right edge once it is slid to the end
+{const ov=$('#stage .ov');if(ov){const f=()=>ov.classList.toggle('end',ov.scrollLeft+ov.clientWidth>=ov.scrollWidth-4);ov.addEventListener('scroll',f,{passive:true});addEventListener('resize',f);setTimeout(f,500)}}
 // ---- the back gesture (and the back button) closes the window that is open, not the app ----
 let backPending=false,needPush=false;const sm=HTMLDialogElement.prototype.showModal;
 HTMLDialogElement.prototype.showModal=function(){const r=sm.call(this);if(this.id!=='dMode'){if(backPending)needPush=true;else history.pushState({bddDlg:this.id},'')}return r};
