@@ -4863,6 +4863,8 @@ figcaption{font-size:13px;color:var(--mute);padding:6px 10px;border-top:1px soli
       <p class="mute vttip">Film him from the front with the whole body and rifle in the picture, the camera still and level, in good light. Use a fixed tempo you know. The video stays on this device.</p>
       <div id="vtWork" hidden>
         <div class="row vtrow"><label>He faces <select id="vtFace"><option value="0">the camera</option><option value="1">away from the camera</option></select></label></div>
+        <div class="row vtrow"><button id="vtTap">Tap the rifle in the picture</button><button id="vtColClr" hidden>Clear</button></div>
+        <p class="mute vtcol">Rifle colour: <b id="vtColS">brown wood</b>. If the rifle is another colour, pause where it shows plainly and tap its stock, and its barrel too.</p>
         <p class="vtf"><span>2. Track him</span></p>
         <div class="row vtrow"><button id="vtGo" class="play">Track the video</button></div>
         <p class="vtf"><span>3. The counts</span></p>
@@ -4873,14 +4875,14 @@ figcaption{font-size:13px;color:var(--mute);padding:6px 10px;border-top:1px soli
         <div class="row vtrow"><button id="vtMake" disabled>Make the movement</button></div>
       </div>
       <p id="vtMsg" role="status" class="vtmsg"></p>
-      <p class="mute vttip">Each half count snaps to a standard position (attention, port, right or left shoulder, present, ceremonial at ease, inspection, trail) when he is close to one; otherwise the rifle is placed where the picture shows it (marked Own). A count it cannot see is left out, and the builder moves the rifle smoothly between the counts either side. Spins and tosses are not tracked yet, and a still camera works best: the app learns the room so it can tell the rifle from it. The new movement opens in the builder to check and adjust. Tracking by Google MediaPipe, loaded from the app’s website the first time.</p>
+      <p class="mute vttip">The rifle is found by its colour (brown wood, or what you tapped) and drawn on the video in green; the gold line is the position each half count gets. Each half count snaps to a standard position (attention, port, right or left shoulder, present, ceremonial at ease, inspection, trail) when he is close to one; otherwise the rifle is placed where the picture shows it (marked Own). A count it cannot see is left out, and the builder moves the rifle smoothly between the counts either side. Spins and tosses are not tracked yet, and a still camera works best: the app learns the room so it can tell the rifle from it. The new movement opens in the builder to check and adjust. Tracking by Google MediaPipe, loaded from the app’s website the first time.</p>
     </div>
   </div>
 </dialog>
 <style>
 #dVT .vtb{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:14px 18px;height:calc(100% - 72px);overflow:auto}
 .vtv{position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:16/9}.vtv video{width:100%;height:100%;display:block;object-fit:contain}
-#vtOv{position:absolute;left:0;top:0;pointer-events:none}
+#vtOv{position:absolute;left:0;top:0;pointer-events:none}#vtOv.tap{pointer-events:auto;cursor:crosshair}#vtTap.on{background:var(--acc,#c9a227);color:#000}.vtcol{margin:.2em 0 .6em;font-size:.85em}
 .vtcells{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}.vtcells button{min-height:0;padding:4px 6px;display:grid;gap:0;min-width:46px;font-size:12px;line-height:1.15}
 .vtcells button small{font-size:11px;color:var(--mute)}.vtcells button.std{border-color:#fff}.vtcells button.own{border-style:dashed}.vtcells button.none{opacity:.45}
 .vtf{display:grid;gap:6px;margin:12px 0 4px;font-weight:600}.vttip{font-size:13px;margin:4px 0}.vtrow{gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.vtrow input[type=number]{width:72px}
@@ -10163,7 +10165,7 @@ function mbOpen(make){exitTime();mbSnap=JSON.stringify(S);mb.undo=[];mb.time=0;i
    the long straight object through his right hand: the line with a pair of parallel edges, a rifle's width apart, along it.
    Its known length gives how far it tilts toward or away from the camera. At each half count the rifle and hands go into the
    builder's terms (butt, bayonet tip, hands on or off the rifle), snapped to a standard position when they are close to one. */
-const VT={wR:.02,sc0:700,sc1:1000,clashA:30,clashT:.45,clashC:.5,bg:null,bgW:0,bgT:16,snap:.55,ownC:.5,snap2:1.05,margin:.1,wz:.15,wImg:.8,prior:{trail:.12,insp:.05,prest:.15},dbg:null,pl:null,busy:false,file:null,url:null,S:[],keys:null,t1:null,meta:null};
+const VT={cols:[],colMin:40,woodF:.55,snapC:.45,wR:.02,sc0:700,sc1:1000,clashA:30,clashT:.45,clashC:.5,bg:null,bgW:0,bgT:16,snap:.55,ownC:.5,snap2:1.05,margin:.1,wz:.15,wImg:.8,prior:{trail:.12,insp:.05,prest:.15},dbg:null,pl:null,busy:false,file:null,url:null,S:[],keys:null,t1:null,meta:null};
 const VTBASE=()=>location.protocol==='file:'?HELPWEB:new URL('./',location.href).href;
 const VTM=[0,11,12,13,14,15,16,17,18,19,20,23,24,25,26,27,28,29,30,31,32];
 const VTBONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[27,31],[24,26],[26,28],[28,32],[15,19],[16,20]];
@@ -10175,7 +10177,50 @@ async function vtLoad(say){if(VT.pl)return VT.pl;say('Loading the tracker (about
 const vtSeek=(v,t)=>new Promise(r=>{if(Math.abs(v.currentTime-t)<1e-3&&v.readyState>=2)return r();const f=()=>{v.removeEventListener('seeked',f);r()};v.addEventListener('seeked',f);v.currentTime=t});
 // the frame in grey at a working size, and the person's points in its pixels
 function vtGrey(v,cv){const W=cv.width,H=cv.height,x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,W,H);const d=x.getImageData(0,0,W,H).data,g=new Float32Array(W*H);
- for(let i=0;i<W*H;i++)g[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];return g}
+ const cm=new Uint8Array(W*H);for(let i=0;i<W*H;i++){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];g[i]=.299*r+.587*gg+.114*b;cm[i]=vtColOK(r,gg,b)}g.cm=cm;return g}
+// the rifle's colour: what was tapped on it, or else the brown-to-orange of a wooden stock
+function vtHSV(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d>1e-6)h=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return[h*60,mx>0?d/mx:0,mx]}
+// 0: not the rifle; 1: the rifle's colour, strongly; 2: weakly (paler, which skin can be too)
+function vtColOK(r,g,b){const[h,s,v]=vtHSV(r,g,b);if(!VT.cols.length)return h>=12&&h<=45&&s>.35&&v>.15&&v<.97?(s>=.5?1:2):0;
+ for(const c of VT.cols){if(c[1]<.18){if(s<.22&&Math.abs(v-c[2])<.14)return 1;continue}const dh=Math.min(Math.abs(h-c[0]),360-Math.abs(h-c[0]));if(dh<16&&Math.abs(s-c[1])<.28&&Math.abs(v-c[2])<.3)return 1}return 0}
+// the rifle from its colour: the longest straight run of rifle-coloured points that are not the room, his face or his hands
+function vtRifleCol(g,W,H,P,vis,shPx){const cm=g.cm;if(!cm)return null;const fr=.12*shPx,hr=.035*shPx,reach=RL*shPx/1.82*1.05,pts=[];
+ const step=W>400?2:1;for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){const i=y*W+x;if(!cm[i])continue;
+  if(cm[i]===2&&(Math.hypot(x-P[0][0],y-P[0][1])<fr||Math.hypot(x-P[15][0],y-P[15][1])<.1*shPx||Math.hypot(x-P[16][0],y-P[16][1])<.1*shPx))continue;
+  // within a rifle's reach of a hand (a toss, out of reach, is for later)
+  if(Math.hypot(x-P[15][0],y-P[15][1])>reach&&Math.hypot(x-P[16][0],y-P[16][1])>reach)continue;if(Math.hypot(x-P[15][0],y-P[15][1])<hr||Math.hypot(x-P[16][0],y-P[16][1])<hr)continue;
+  if(VT.bg&&VT.bgW===W&&Math.abs(g[i]-VT.bg[i])<VT.bgT)continue;pts.push([x,y])}
+ if(pts.length<VT.colMin)return null;
+ // keep it quick: at most 1500 points
+ let Q=pts;if(Q.length>1500){Q=[];const k=pts.length/1500;for(let i=0;i<1500;i++)Q.push(pts[Math.floor(i*k)])}
+ const tol=Math.max(3,.022*shPx),gapMax=.12*shPx;let best=null,seed=12345;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
+ for(let it=0;it<260;it++){const a=Q[Math.floor(rnd()*Q.length)],b=Q[Math.floor(rnd()*Q.length)],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<.08*shPx)continue;
+  const ux=dx/L,uy=dy/L,pr=[];
+  // he holds it: the line passes close to one of his hands
+  if(Math.min(...[15,16].map(h=>Math.abs((P[h][0]-a[0])*uy-(P[h][1]-a[1])*ux)))>.07*shPx)continue;
+  for(const q of Q){const qx=q[0]-a[0],qy=q[1]-a[1];if(Math.abs(qx*uy-qy*ux)<tol)pr.push(qx*ux+qy*uy)}if(pr.length<VT.colMin/2)continue;
+  pr.sort((x,y)=>x-y);let s0=0,bs=0,bl=0,bh=0;for(let i=1;i<=pr.length;i++){if(i===pr.length||pr[i]-pr[i-1]>gapMax){if(i-s0>bs){bs=i-s0;bl=pr[s0];bh=pr[i-1]}s0=i}}
+  if(!best||bs>best.n)best={n:bs,a,ux,uy,lo:bl,hi:bh}}
+ if(!best||best.n<VT.colMin/2||best.hi-best.lo<.12*shPx)return null;
+ // refine: the straight line through that run, and how wide it is at each end (the butt is the wide end)
+ const run=Q.filter(q=>{const qx=q[0]-best.a[0],qy=q[1]-best.a[1],t=qx*best.ux+qy*best.uy;return Math.abs(qx*best.uy-qy*best.ux)<tol*1.5&&t>=best.lo-2&&t<=best.hi+2});
+ let mx=0,my=0;for(const q of run){mx+=q[0];my+=q[1]}mx/=run.length;my/=run.length;let sxx=0,sxy=0,syy=0;for(const q of run){const x=q[0]-mx,y=q[1]-my;sxx+=x*x;sxy+=x*y;syy+=y*y}
+ const th=.5*Math.atan2(2*sxy,sxx-syy),ux=Math.cos(th),uy=Math.sin(th);let lo=1e9,hi=-1e9;const tp=run.map(q=>{const t=(q[0]-mx)*ux+(q[1]-my)*uy;lo=Math.min(lo,t);hi=Math.max(hi,t);return[t,Math.abs((q[0]-mx)*uy-(q[1]-my)*ux)]});
+ const ts=tp.map(x=>x[0]).sort((a,b)=>a-b),q=f=>ts[Math.min(ts.length-1,Math.floor(f*ts.length))];lo=q(.02);hi=q(.98);const L=hi-lo,wide=(a,b)=>{const w=tp.filter(x=>x[0]>=a&&x[0]<=b).map(x=>x[1]);return w.length?w.reduce((s,v)=>s+v,0)/w.length:0};
+ const wLo=wide(lo,lo+L*.2),wHi=wide(hi-L*.2,hi);
+ // butt to muzzle: from the wider end of the wood toward the narrower
+ const flip=wHi>wLo*1.15?true:wLo>wHi*1.15?false:null;
+ const A=[mx+ux*lo,my+uy*lo],B=[mx+ux*hi,my+uy*hi];
+ // past each end of the wood: the barrel and bayonet run on at the muzzle end, a thin line of metal
+ const kp=shPx/1.82,wP=Math.max(1.5,.018*kp),stp=Math.max(2,wP),maxE=.5*RL*kp;
+ const ext=(E,dx,dy)=>{let last=0,gap=0;for(let t=stp;t<=maxE;t+=stp){const x=E[0]+dx*t,y=E[1]+dy*t;if(x<1||y<1||x>W-2||y>H-2)break;const v=vtFg(g,W,H,x,y)?vtRidge(g,W,H,x,y,-dy,dx,dx,dy,wP):0;if(v>8){last=t;gap=0}else if(++gap>3)break}return last};
+ // too short to be a rifle's wood: a patch of the same colour
+ if(L<.25*RL*kp)return null;
+ // he holds it: a hand on it, or close to an end of the wood (a hand on the barrel)
+ const segD=h=>{const t=clamp((h[0]-A[0])*ux+(h[1]-A[1])*uy,0,L);return Math.hypot(h[0]-A[0]-ux*t,h[1]-A[1]-uy*t)};if(Math.min(segD(P[15]),segD(P[16]))>.2*RL*kp)return null;
+ const eA=ext(A,-ux,-uy),eB=ext(B,ux,uy);
+ return{col:true,n:run.length,A,B,flip,eA,eB,th:(th+Math.PI)%Math.PI,len:L}}
+
 const vtI=(g,W,H,x,y)=>{if(x<0||y<0||x>W-2||y>H-2)return NaN;const i=x|0,j=y|0,a=x-i,b=y-j,o=j*W+i;return g[o]*(1-a)*(1-b)+g[o+1]*a*(1-b)+g[o+W]*(1-a)*b+g[o+W+1]*a*b};
 // the rifle in the picture: the straight line through the hand with the most rifle-like edges along it
 // signed: above 0 when the middle is lighter than both sides, below 0 when darker
@@ -10237,7 +10282,8 @@ function vtFrame(res,g,W,H){let lm=res.landmarks&&res.landmarks[0],wl=res.worldL
  // how much of the line each standard position puts the rifle on looks like a rifle in this frame
  const tsc={};if(toPx&&shPx>20)for(const sk of STDA){const T=tplKey(sk,0),a=toPx(T.b),b=toPx(T.m),dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;let hit=0,n=0;
   for(let k=1;k<24;k++){const x=a[0]+dx*k/24,y=a[1]+dy*k/24;let v=0;for(const o of[-wPx,0,wPx])v=Math.max(v,vtRidge(g,W,H,x+nx*o,y+ny*o,nx,ny,dx/L,dy/L,wPx));n++;if(v>9)hit++}tsc[sk]=n?hit/n:.5}
- return{P,vis,Wm,R,F,U,gnd,c,shH,shPx,app,toPx,fromPx,s0:s0f,tsc,
+ return{P,vis,Wm,R,F,U,gnd,c,shH,shPx,app,toPx,fromPx,s0:s0f,tsc,W0:W,H0:H,
+  rcol:shPx>20?vtRifleCol(g,W,H,P,vis,shPx):null,
   rifle:shPx>20?(()=>{const r=vtRifle(g,W,H,P,vis,RL*kpx*1.05,wPx,shPx);return r&&{...r,kpx}})():null}}
 // the half-count key from one frame (s: the person's scale to the builder figure)
 // the position at one moment. The hands are what the tracker sees best, so each standard position is scored by how far
@@ -10246,6 +10292,7 @@ function vtFrame(res,g,W,H){let lm=res.landmarks&&res.landmarks[0],wl=res.worldL
 function vtKey(f,s,prev){if(!f)return null;const r=f.rifle;
  const hand=i=>{const q=[(f.Wm[i][0]+f.Wm[i+4][0]+f.Wm[i+2][0])/3,(f.Wm[i][1]+f.Wm[i+4][1]+f.Wm[i+2][1])/3,(f.Wm[i][2]+f.Wm[i+4][2]+f.Wm[i+2][2])/3];return f.app(q,s)};
  const rh=hand(16),lh=hand(15),wd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],(a[2]-b[2])*VT.wz);
+ if(f.rcol&&f.fromPx&&f.toPx){const k=vtKeyCol(f,s,prev,rh,lh,wd);if(k)return k}
  const conf=r?clamp((r.sc-VT.sc0)/VT.sc1,0,1):0,id=r?[Math.cos(r.th),Math.sin(r.th)]:null;
  const toImg=u=>[u[0]*f.R[0]+u[2]*f.F[0],u[0]*f.R[1]-u[1]+u[2]*f.F[1]];
  const lineErr=u=>{if(!id)return 0;const q=toImg(u),L=Math.hypot(q[0],q[1]);if(L<.35)return .35;const c=Math.abs(q[0]*id[0]+q[1]*id[1])/L;return Math.sqrt(Math.max(0,1-c*c))};
@@ -10271,6 +10318,39 @@ function vtKey(f,s,prev){if(!f)return null;const r=f.rifle;
  const near=(h,b,m)=>{const d=V.s(m,b),L=V.len(d),t=clamp(((h[0]-b[0])*d[0]+(h[1]-b[1])*d[1]+(h[2]-b[2])*d[2])/(L*L),0,1),q=V.a(b,V.m(d,t));return{dist:Math.hypot(h[0]-q[0],h[1]-q[1]),g:t}};
  const R1=near(rh,B,Mz),L1=near(lh,B,Mz);
  return{b:B.map(v=>+v.toFixed(3)),m:Mz.map(v=>+v.toFixed(3)),rh:R1.dist<.2?{g:+R1.g.toFixed(3)}:{p:rh},lh:L1.dist<.2?{g:+L1.g.toFixed(3)}:{p:lh},sp:{ax:'side',n:0},e:best?best.e:9,near:best&&best.sk}}
+// which end is the muzzle, for the whole video at once: a rifle does not turn end for end between two frames, so the
+// way round is chosen to keep it turning smoothly, with the frames that show it plainly (the metal past the wood,
+// the barrel running out of the picture) deciding, and muzzle up when nothing does
+function vtOrient(){const F=VT.S.filter(x=>x.f&&x.f.rcol).map(x=>x.f);if(!F.length)return;
+ const cost=[],dir=[];for(const f of F){const r=f.rcol,kp=f.shPx/1.82,kpE=.08*RL*kp,edge=E=>E[0]<6||E[1]<6||E[0]>f.W0-7||E[1]>f.H0-7;
+  const d=[r.B[0]-r.A[0],r.B[1]-r.A[1]],L=Math.hypot(d[0],d[1])||1;dir.push([d[0]/L,d[1]/L]);
+  // state 0: the butt is A (it points A to B); state 1: the butt is B
+  const c=[0,0];if(Math.abs(r.eA-r.eB)>kpE){if(r.eB>r.eA)c[1]+=.45;else c[0]+=.45}if(r.flip!=null){if(r.flip)c[0]+=.3;else c[1]+=.3}
+  if(edge(r.B)!==edge(r.A)){if(edge(r.B))c[1]+=.7;else c[0]+=.7}
+  const up=Math.abs(d[1])/L;if(r.B[1]<r.A[1])c[1]+=.8*up;else c[0]+=.8*up;cost.push(c)}
+ const n=F.length,acc=[cost[0].slice()],from=[[0,0]];
+ for(let i=1;i<n;i++){const a=dir[i-1],b=dir[i],dot=clamp(a[0]*b[0]+a[1]*b[1],-1,1),same=Math.acos(dot),flip=Math.PI-same,row=[0,0],fr=[0,0];
+  for(const s1 of[0,1])for(const s0 of[0,1]){const t=acc[i-1][s0]+(s0===s1?same:flip)*1.2+cost[i][s1];if(s0===0||t<row[s1]){row[s1]=t;fr[s1]=s0}}acc.push(row);from.push(fr)}
+ let st=acc[n-1][0]<=acc[n-1][1]?0:1;for(let i=n-1;i>=0;i--){F[i].rcol.buttA=st===0;st=from[i][st]}}
+// the position from the rifle the colour finder saw: its butt and its line in the picture, put back onto him
+function vtKeyCol(f,s,prev,rh,lh,wd){const r=f.rcol,k0=s/f.s0,kp=f.shPx/1.82;
+ let A=r.A,B=r.B;const u0=[B[0]-A[0],B[1]-A[1]],L0=Math.hypot(u0[0],u0[1]);if(L0<1)return null;
+ // which end is the butt: the wide end of the stock; else the way it pointed last time; else the lower end
+ // which end is the butt: the far end from the metal; else the wide end of the stock; else the way it pointed last time; else the lower end
+ const kpE=.08*RL*kp,edge=E=>E[0]<6||E[1]<6||E[0]>f.W0-7||E[1]>f.H0-7;let buttA;if(r.buttA!=null)buttA=r.buttA;else if(Math.abs(r.eA-r.eB)>kpE)buttA=r.eB>r.eA;else if(edge(B)!==edge(A))buttA=edge(B);else if(prev&&prev.m&&f.toPx){const pb=f.toPx(prev.b.map(v=>v/k0)),pm=f.toPx(prev.m.map(v=>v/k0));buttA=((pm[0]-pb[0])*u0[0]+(pm[1]-pb[1])*u0[1])>0}else buttA=A[1]>B[1];   // muzzle up
+ if(!buttA){[A,B]=[B,A]}const ux=(B[0]-A[0])/L0,uy=(B[1]-A[1])/L0;
+ // the wood is about seven tenths of the rifle; seen shorter, the rifle points partly toward the camera
+ const seen=L0+Math.max(r.eA,r.eB),q=clamp(Math.max(seen/(RL*kp),L0/(VT.woodF*RL*kp)),.55,1),Mp=[A[0]+ux*RL*kp*q,A[1]+uy*RL*kp*q],dz=Math.sqrt(Math.max(0,1-q*q))*RL;
+ const grip=V.len(V.s(rh,lh))<.1?rh:(Math.hypot(f.P[16][0]-A[0]-ux*L0*.3,f.P[16][1]-A[1]-uy*L0*.3)<Math.hypot(f.P[15][0]-A[0]-ux*L0*.3,f.P[15][1]-A[1]-uy*L0*.3)?rh:lh),z=clamp(grip[2],-.2,.6);
+ const b=V.m(f.fromPx(A,z/k0),k0),m=V.a(V.m(f.fromPx(Mp,z/k0),k0),[0,0,dz]);
+ // a standard position, if its rifle is where this one is in the picture
+ let best=null;for(const sk of STDA){const T=tplKey(sk,0),tb=f.toPx(T.b.map(v=>v/k0)),tm=f.toPx(T.m.map(v=>v/k0)),tdx=tm[0]-tb[0],tdy=tm[1]-tb[1],tl=Math.hypot(tdx,tdy)||1;
+  const ang=Math.acos(clamp((tdx*ux+tdy*uy)/tl,-1,1)),be=Math.hypot(tb[0]-A[0],tb[1]-A[1])/f.shPx;const gT=geo(T);
+  const e=2*be+.7*ang+.25*(Math.min(.6,wd(rh,handPos(T.rh,T.b,gT.dir)))+Math.min(.6,wd(lh,handPos(T.lh,T.b,gT.dir))))+(VT.prior[sk]||0)*.5;if(!best||e<best.e)best={e,sk}}
+ if(best&&best.e<VT.snapC)return{std:best.sk,e:best.e,...tplKey(best.sk,0),seen:1};
+ const near=(h,b,m)=>{const d=V.s(m,b),L=V.len(d),t=clamp(((h[0]-b[0])*d[0]+(h[1]-b[1])*d[1]+(h[2]-b[2])*d[2])/(L*L),0,1),qq=V.a(b,V.m(d,t));return{dist:Math.hypot(h[0]-qq[0],h[1]-qq[1]),g:t}};
+ const R1=near(rh,b,m),L1=near(lh,b,m);
+ return{b:b.map(v=>+v.toFixed(3)),m:m.map(v=>+v.toFixed(3)),rh:R1.dist<.2?{g:+R1.g.toFixed(3)}:{p:rh},lh:L1.dist<.2?{g:+L1.g.toFixed(3)}:{p:lh},sp:{ax:'side',n:0},e:best?best.e:9,near:best&&best.sk,seen:1}}
 // counts from the sound: rifle slaps and heel clicks are sharp, so the beat is the steady spacing of the loudest onsets
 async function vtBeats(file){const ac=new(window.AudioContext||window.webkitAudioContext)();try{const buf=await ac.decodeAudioData(await file.arrayBuffer());
  const x=buf.getChannelData(0),sr=buf.sampleRate,hop=Math.round(sr/100),n=Math.floor(x.length/hop),en=new Float32Array(n);
@@ -10302,6 +10382,14 @@ function vtUI(){const d=$('#dVT');if(d.dataset.on)return;d.dataset.on=1;
  $('#vtTempo').onchange=()=>{$('#vtN').value='';if(VT.S.length)vtKeys()};$('#vtN').onchange=()=>{if(VT.S.length)vtKeys()};
  $('#vtFeet').onclick=()=>{if(!VT.S.length){msg('Track the video first: his feet are read from the tracking.');return}const b=vtFeet();if(!b){msg('His feet do not keep a steady beat in this video. Use the sound, or set count 1 and the tempo yourself.');return}
   $('#vtTempo').value=b.tempo;VT.t1=b.first;$('#vtT1').textContent=b.first.toFixed(2)+' s';$('#vtN').value='';v.currentTime=b.first;vtKeys(false);msg(`From his feet: ${b.tempo} counts a minute, count 1 at ${b.first.toFixed(2)} s, where a foot comes down. If he steps on every other count, double the tempo.`)};
+ // tap the rifle: sample its colour where he tapped, in the video's own pixels, so the finder looks for that colour
+ const tov=$('#vtOv'),colS=()=>{$('#vtColS').textContent=VT.cols.length?`${VT.cols.length} colour${VT.cols.length>1?'s':''} you tapped`:'brown wood';$('#vtColClr').hidden=!VT.cols.length};
+ $('#vtTap').onclick=()=>{const on=!tov.classList.contains('tap');tov.classList.toggle('tap',on);$('#vtTap').classList.toggle('on',on);if(on){v.pause();msg('Tap the rifle in the picture: its stock, then its barrel if that shows.')}};
+ tov.onpointerdown=e=>{if(!tov.classList.contains('tap')||!v.videoWidth)return;e.preventDefault();const r=tov.getBoundingClientRect(),px=(e.clientX-r.left)*tov.width/r.width,py=(e.clientY-r.top)*tov.height/r.height;
+  const vw=v.videoWidth,vh=v.videoHeight,sc=Math.min(tov.width/vw,tov.height/vh),X=Math.round((px-(tov.width-vw*sc)/2)/sc),Y=Math.round((py-(tov.height-vh*sc)/2)/sc);if(X<2||Y<2||X>vw-3||Y>vh-3)return;
+  const c=document.createElement('canvas');c.width=5;c.height=5;const cx=c.getContext('2d',{willReadFrequently:true});cx.drawImage(v,X-2,Y-2,5,5,0,0,5,5);const d=cx.getImageData(0,0,5,5).data;let R=0,G=0,B=0;for(let i=0;i<100;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2]}
+  VT.cols.push(vtHSV(R/25,G/25,B/25));if(VT.cols.length>6)VT.cols.shift();colS();msg(VT.S.length?'Colour added. Track the video again to use it.':'Colour added. Tap another part of the rifle, or go on to Track the video.')};
+ $('#vtColClr').onclick=()=>{VT.cols=[];colS();msg('Back to looking for brown wood.')};
  $('#vtSnd').onclick=async()=>{if(!VT.file)return;msg('Listening for the counts…');try{const b=await vtBeats(VT.file);if(!b){msg('No steady beat in the sound. Set count 1 and the tempo yourself.');return}
    $('#vtTempo').value=b.tempo;VT.t1=b.first;$('#vtT1').textContent=b.first.toFixed(2)+' s';$('#vtN').value='';v.currentTime=b.first;if(VT.S.length)vtKeys(false);msg(`From the sound: ${b.tempo} counts a minute, starting at ${b.first.toFixed(2)} s. Check it by playing the video`+(VT.S.length?'.':', then press Track the video.'))}catch(e){msg('This video\u2019s sound could not be read here. Set count 1 and the tempo yourself.')}};
  $('#vtGo').onclick=()=>vtTrack().catch(e=>{console.error(e);VT.busy=false;$('#vtGo').disabled=false;msg(e&&e.netWhy?e.netWhy:'The tracker could not start: '+(e&&e.message||e)+'. It loads from the app\u2019s website, so it needs an internet connection the first time.')});
@@ -10333,7 +10421,7 @@ async function vtTrack(){if(VT.busy)return;const v=$('#vtVid'),msg=t=>{$('#vtMsg
  // its own clock, after the room's frames: the tracker smooths by time, so it must see the real spacing between frames
  const t0ms=ts+2000;for(let t=0;t<=v.duration-.02;t+=dt){await vtSeek(v,t);const g=vtGrey(v,cv);ts=Math.max(ts+1,t0ms+Math.round(t*1000));let res;try{res=pl.detectForVideo(cv,ts)}catch(e){res=null}
   const f=res?vtFrame(res,g,W,H):null;VT.S.push({t,f});vtDraw();msg(`Tracking: ${Math.round(t/v.duration*100)}%`);await new Promise(r=>setTimeout(r,0))}
- VT.dt=dt;
+ VT.dt=dt;vtOrient();
  // his size: the steadiest shoulder height while he stands
  const hs=VT.S.filter(x=>x.f).map(x=>x.f.shH).sort((a,b)=>a-b);VT.meta.s=hs.length?1.82/hs[hs.length>>1]:1;
  }finally{VT.busy=false;$('#vtGo').disabled=false}
@@ -10346,8 +10434,13 @@ function vtKeys(say){const v=$('#vtVid'),msg=t=>{$('#vtMsg').textContent=t};if(!
  // never past the end of the video
  const fit=Math.max(1,Math.floor((v.duration-t1)/per+1e-6));let N=Math.max(1,Math.min(96,+$('#vtN').value||fit));if(N>fit)N=fit;$('#vtN').value=N;
  Object.assign(VT.meta,{tempo,per,N});const s=VT.meta.s,dt=VT.dt||1/15;
+ const SF=VT.S.filter(x=>x.f),seenRate=SF.length?SF.filter(x=>x.f.rcol).length/SF.length:0;
  const keys=[];let prev=null;for(let h=0;h<=N*2;h++){const tt=t1+h*per/2;if(tt>v.duration)break;const near=VT.S.filter(x=>x.f&&Math.abs(x.t-tt)<=Math.max(dt*1.6,per*.12));
-  let k=null;const cand=near.map(x=>{const c=vtKey(x.f,s,prev);return c&&{...c,dtt:Math.abs(x.t-tt)}}).filter(Boolean);if(cand.length){const std=cand.filter(c=>c.std);
+  let k=null;let cand=near.map(x=>{const c=vtKey(x.f,s,prev);return c&&{...c,dtt:Math.abs(x.t-tt)}}).filter(Boolean);
+  // where the rifle itself was seen, only those frames count; when it is seen through most of the video, a count
+  // where it was not looks a little wider, and is otherwise left for the builder to fill in rather than guessed
+  if(cand.some(c=>c.seen))cand=cand.filter(c=>c.seen);else if(seenRate>.4){const c0=cand.filter(c=>c.std);cand=VT.S.filter(x=>x.f&&x.f.rcol&&Math.abs(x.t-tt)<=per*.3).map(x=>{const c=vtKey(x.f,s,prev);return c&&{...c,dtt:Math.abs(x.t-tt)}}).filter(c=>c&&c.seen);if(!cand.length)cand=c0}
+  if(cand.length){const std=cand.filter(c=>c.std);
    if(std.length>=Math.ceil(cand.length/2)){const cnt={};for(const c of std)cnt[c.std]=(cnt[c.std]||0)+1;const sk=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];k={...tplKey(sk,h/2),std:sk}}
    else{const own=cand.filter(c=>!c.std).sort((a,b)=>a.dtt-b.dtt);const c=own[0];k={...c,t:h/2};delete k.dtt}}
   keys.push({h,t:tt,k});if(k)prev=k}
@@ -10381,6 +10474,8 @@ function vtDraw(){const ov=$('#vtOv'),v=$('#vtVid');if(!ov||!ov.width)return;con
  const vw=v.videoWidth,vh=v.videoHeight,sc=Math.min(ov.width/vw,ov.height/vh),ox=(ov.width-vw*sc)/2,oy=(ov.height-vh*sc)/2,k=vw/VT.meta.W*sc,P=best.f.P.map(p=>[ox+p[0]*k,oy+p[1]*k]),lw=Math.max(2,ov.width/320);
  x.lineCap='round';x.strokeStyle='rgba(120,200,255,.9)';x.lineWidth=lw;for(const[a,b]of VTBONES){x.beginPath();x.moveTo(...P[a]);x.lineTo(...P[b]);x.stroke()}
  x.fillStyle='#fff';for(const i of VTM){x.beginPath();x.arc(P[i][0],P[i][1],lw*1.2,0,7);x.fill()}
+ // the rifle the colour finder saw in this frame, in green, with a dot at the end it took for the butt
+ const rc=best.f.rcol;if(rc){x.strokeStyle='rgba(60,230,120,.95)';x.lineWidth=lw*1.4;x.beginPath();x.moveTo(ox+rc.A[0]*k,oy+rc.A[1]*k);x.lineTo(ox+rc.B[0]*k,oy+rc.B[1]*k);x.stroke()}
  // the rifle as the movement will have it at the nearest half count, drawn where it would be in the picture
  const tf=best.f.toPx;if(VT.keys&&tf){let hk=null;for(const q of VT.keys)if(!hk||Math.abs(q.t-v.currentTime)<Math.abs(hk.t-v.currentTime))hk=q;
   if(hk&&hk.k&&Math.abs(hk.t-v.currentTime)<.35){const sc0=1.82/Math.max(.3,best.f.shH)/VT.meta.s,a=tf(hk.k.b.map(q=>q*sc0)),b=tf(hk.k.m.map(q=>q*sc0));
