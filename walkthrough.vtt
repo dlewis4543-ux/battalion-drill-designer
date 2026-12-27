@@ -1,117 +1,112 @@
 WEBVTT
 
-1
-00:00:04.721 --> 00:00:23.694
+00:04.721 --> 00:23.694
 Welcome to Battalion Drill Designer. It lets you plan Marine ceremonial drill, set by set, from a Silent Drill Platoon sequence to the whole battalion at the Evening Parade, and then watch it play from above or in three dimensions, on the parade deck or at a real place anywhere in the country. First we will use it on a computer, then on an iPhone.
 
-2
-00:00:25.947 --> 00:00:38.658
+00:25.947 --> 00:38.658
 The first time you open the app, it asks what you are designing. Battalion gives you the full Evening Parade at 8th & I. Silent Drill Platoon gives you 24 Marines, a rifle inspector and a platoon commander. We will start with the platoon.
 
-3
-00:00:41.271 --> 00:00:54.409
+00:41.271 --> 00:54.409
 The screen has four parts. On the left are the tools, and the buttons for your show. In the middle is the field. Along the bottom are the play controls and the strip of sets. And on the right, the panel holds the settings for the set, and for any Marines you select.
 
-4
-00:00:55.959 --> 00:01:08.804
+00:55.959 --> 01:08.804
 A drill is a list of sets. Each set is a picture of where every Marine stands, with the counts it takes to get there. Press Play to watch the sample sequence. The slider moves through the show, and the set buttons step from one picture to the next.
 
-5
-00:01:10.847 --> 00:01:25.015
+01:10.847 --> 01:25.015
 Change the view at the top of the field. Stand shows the drill from the reviewing stand. Free cam lets you fly around it. Drag to orbit, right-drag to pan, and scroll to zoom. The camera buttons jump to set angles. Top brings you back to the flat view for editing.
 
-6
-00:01:35.100 --> 00:01:42.841
+01:35.100 --> 01:42.841
 Now let's write our own. Open Save or load, and start a blank show. The platoon falls in, three ranks deep. Press Add set to make the next picture.
 
-7
-00:01:44.391 --> 00:01:50.594
+01:44.391 --> 01:50.594
 To choose Marines, drag a box around them, or click one, and Shift-click to add more. Here I will take the front rank.
 
-8
-00:01:51.045 --> 00:02:00.659
+01:51.045 --> 02:00.659
 In the panel, open Step by step to give drill commands. Forward, four steps. Right face. Then forward four more. The app works out the counts, and draws the path each Marine will take.
 
-9
-00:02:01.111 --> 00:02:07.223
+02:01.111 --> 02:07.223
 Press Play to check the move. You can change the counts, the hold and the tempo for any set at the top of the panel.
 
-10
-00:02:08.773 --> 00:02:21.995
+02:08.773 --> 02:21.995
 The tools on the left shape Marines into formations. Add a set, select the Marines, choose Line, and drag from one end of the line to the other. Block, Arc, Circle and Wedge work the same way. The checks in the panel warn you if two Marines would collide.
 
-11
-00:02:23.545 --> 00:02:31.676
+02:23.545 --> 02:31.676
 Undo and redo are on the left, or press Ctrl+Z. The Sound button adds a drum tap on every count, and can speak the commands as the show plays.
 
-12
-00:02:33.226 --> 00:02:45.870
+02:33.226 --> 02:45.870
 Switch to Battalion at the top left. The Evening Parade is built from the Marine Barracks order, set by set: the band, the Drum and Bugle Corps, the companies, the colors, and the Silent Drill Platoon. Every one of them can be edited.
 
-13
-00:02:47.420 --> 00:02:59.321
+02:47.420 --> 02:59.321
 Map changes where you drill: a practice grid, the parade deck at 8th & I, a football or baseball field, a real place from a map, or the Marine Corps War Memorial in Arlington, where the app can build the Tuesday Sunset Parade.
 
-14
-00:03:02.072 --> 00:03:11.848
+03:02.072 --> 03:11.848
 Map can also build a real place. Choose Real place, then type an address or a place name, or paste its latitude and longitude. Choose how much ground to bring in, and press Build.
 
-15
-00:03:14.151 --> 00:03:28.541
+03:14.151 --> 03:28.541
 The app downloads the streets, the buildings and the open ground from OpenStreetMap, a satellite photo for the roofs, and the lidar height survey, so every building stands at its true height, with its real roof. It takes about a minute, and it works anywhere in the United States.
 
-16
-00:03:28.992 --> 00:03:38.687
+03:28.992 --> 03:38.687
 Here is the United States Capitol, with its dome, and the House and Senate wings. Fly around it in Free cam. The Marines drill on the real ground, and the map is saved with your show.
 
-17
-00:03:52.770 --> 00:03:56.864
+03:52.770 --> 03:56.864
 Press Evening to see the lights come on. Then choose Top to go back to editing.
 
-18
-00:03:58.414 --> 00:04:08.698
+03:58.414 --> 04:08.698
 Roster lists every Marine and billet. Dot sheets give each Marine his spot in every set, ready to print. Save or load downloads your show as a file, to back it up or move it to another device.
 
-19
-00:04:11.781 --> 00:04:19.607
+04:11.781 --> 04:19.607
 And Get the app downloads the whole program as a single file. It works offline on any computer. Just double-click it, and it opens in your web browser.
 
-20
-00:04:24.657 --> 00:04:36.165
+04:24.958 --> 04:29.758
+New in the app: make a rifle movement from a video. Open Movements, then choose From a video.
+
+04:31.308 --> 04:38.797
+Choose a video of one Marine doing the movement. Film him from the front, with his whole body and the rifle in the picture, and the camera still.
+
+04:43.441 --> 04:54.812
+You can also add the same movement filmed from his side. From the front, the app cannot tell how far the rifle tips toward him or away from him. From the side, it can. The app lines the two videos up by his hands and feet.
+
+04:58.449 --> 05:10.049
+Say whether it is a drill movement, where the rifle always stays in a hand, or a spin, where it can leave his hands. Then press Track the video. It takes about as long as the video, and the video never leaves your device.
+
+05:16.844 --> 05:26.728
+The tracker finds his body in every frame, in blue, and the rifle, in green. It counts from his feet. Each knee at the top of its lift is an and, and the foot on the deck is the count.
+
+05:28.278 --> 05:39.225
+Each half count gets a rifle position, drawn in gold. Tap a count to see that frame. Where the rifle is wrong, pause there, press Mark, and tap the butt, then the muzzle. The app follows the rifle on from your mark.
+
+05:45.720 --> 05:51.706
+Press Make the movement. It opens in the builder, ready to check and adjust, and you can use it in any set.
+
+06:04.908 --> 06:12.358
+One more tip. Press Ctrl+K, or ⌘K on a Mac, to find any command by name. On a phone, press and hold the help button.
+
+06:17.408 --> 06:28.916
 Now the iPhone and iPad. The new way is the app's website. Open the link in Safari, and the app loads like any web page. Don't open the app file from the Files app, because the iPhone only shows a preview.
 
-21
-00:04:36.616 --> 00:04:47.473
+06:29.367 --> 06:40.224
 Tap Share, then Add to Home Screen. Open it from the new icon. It fills the screen like an app, and after the first visit it works offline, with no internet. Get the app shows these steps at any time.
 
-22
-00:04:47.924 --> 00:04:58.859
+06:40.675 --> 06:51.610
 On the phone, the same parts are stacked. The show buttons and tools run across the top. Swipe the tool row sideways to see them all. The field sits in the middle, and the play controls and sets are at the bottom.
 
-23
-00:04:59.311 --> 00:05:06.612
+06:52.062 --> 06:59.363
 Tap Play to watch the show, and tap a set to jump to it. Pinch with two fingers to zoom the field, and drag with two fingers to move around.
 
-24
-00:05:07.062 --> 00:05:11.828
+06:59.813 --> 07:04.579
 To select Marines on a touch screen, turn on Multi-select, then tap each Marine you want.
 
-25
-00:05:12.280 --> 00:05:20.378
+07:05.031 --> 07:13.129
 Tap Edit to open the panel. It slides up from the bottom, with the same settings as on a computer, including Step by step. Tap Close when you are done.
 
-26
-00:05:20.830 --> 00:05:28.001
+07:13.581 --> 07:20.752
 Turn the phone on its side for a wider field. The tools move into a column down the left side, and the field gets the full height of the screen.
 
-27
-00:05:28.452 --> 00:05:34.946
+07:21.203 --> 07:27.697
 Clean hides everything but the field, which is handy on the parade deck. Tap the button in the corner to bring the controls back.
 
-28
-00:05:35.397 --> 00:05:42.096
+07:28.148 --> 07:34.847
 Map works on the phone too. Choose the parade deck, the War Memorial, or build a real place, just like on a computer.
 
-29
-00:05:43.646 --> 00:05:51.510
+07:36.397 --> 07:44.261
 That's Battalion Drill Designer. Write the drill on a computer, check it from your phone, and print a dot sheet for every Marine. Semper Fidelis.
